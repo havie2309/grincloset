@@ -21,7 +21,7 @@ export class FloristChat {
   messages: ChatMessage[] = [
     {
       role: 'assistant',
-      text: "Hi! I'm your personal florist 🌸 Tell me who you're shopping for, the occasion, and your budget — I'll find the perfect flowers for you!"
+      text: "Hi! I'm your donation guide. Tell me what type of clothing you need, the size, and who it is for, and I'll help you narrow it down."
     }
   ];
 
@@ -75,11 +75,16 @@ export class FloristChat {
     }, 50);
   }
 
-  toneEmoji(tone: string): string {
+  toneLabel(tone: string): string {
     const map: Record<string, string> = {
-      romantic: '💕', apology: '🙏', celebration: '🎉',
-      sympathy: '🤍', friendship: '🌻', gratitude: '💛', birthday: '🎂'
+      romantic: 'Date Night',
+      apology: 'Make It Right',
+      celebration: 'Celebration',
+      sympathy: 'Comfort',
+      friendship: 'Weekend',
+      gratitude: 'Thank You',
+      birthday: 'Birthday'
     };
-    return map[tone] ?? '🌸';
+    return map[tone] ?? 'Style Pick';
   }
 }

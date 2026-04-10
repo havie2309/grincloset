@@ -3,9 +3,9 @@
     <div class="basket-shell">
       <section class="basket-main">
         <div class="basket-header-card">
-          <span class="basket-kicker">Your Cart</span>
-          <h1>Review your picks before checkout.</h1>
-          <p>Double-check your items, pricing, and basket total before moving to secure payment.</p>
+          <span class="basket-kicker">Request List</span>
+          <h1>Review the clothing items you want to request.</h1>
+          <p>Check your selected items, update quantities, and send the list when you are ready.</p>
         </div>
 
         <div class="basket-items-card">
@@ -21,7 +21,7 @@
                 <div class="basket-item-top">
                   <div>
                     <h3>{{ item.productName }}</h3>
-                    <p class="item-meta">Unit price: ${{ item.price | number:'1.2-2' }}</p>
+                    <p class="item-meta">School clothing support item</p>
                   </div>
                   <button class="remove-button" (click)="basketService.removeItem(item.productId)">
                     Remove
@@ -30,11 +30,11 @@
 
                 <div class="basket-item-bottom">
                   <div class="qty-controls">
-                    <button class="qty-btn" (click)="basketService.decrementItem(item.productId)">−</button>
+                    <button class="qty-btn" (click)="basketService.decrementItem(item.productId)">-</button>
                     <span class="qty-value">{{ item.quantity }}</span>
                     <button class="qty-btn" (click)="basketService.incrementItem(item.productId)">+</button>
                   </div>
-                  <strong class="subtotal">${{ item.price * item.quantity | number:'1.2-2' }}</strong>
+                  <strong class="subtotal">{{ item.quantity }} requested</strong>
                 </div>
               </div>
             </article>
@@ -44,33 +44,33 @@
 
       <aside class="basket-summary">
         <div class="summary-card">
-          <span class="summary-kicker">Order Summary</span>
-          <h2>${{ total | number:'1.2-2' }}</h2>
-          <p>Total for {{ basketService.basket()!.items.length }} item(s) in your basket.</p>
+          <span class="summary-kicker">Request Summary</span>
+          <h2>{{ basketService.itemCount() }}</h2>
+          <p>Total item count currently added to this request list.</p>
 
           <div class="summary-breakdown">
             <div>
-              <span>Items</span>
-              <strong>{{ basketService.itemCount() }}</strong>
+              <span>Unique items</span>
+              <strong>{{ basketService.basket()!.items.length }}</strong>
             </div>
             <div>
-              <span>Estimated shipping</span>
-              <strong>Calculated at checkout</strong>
+              <span>Next step</span>
+              <strong>Submit for review</strong>
             </div>
           </div>
 
-          <a class="primary-checkout" routerLink="/checkout">Proceed to Checkout</a>
-          <a class="secondary-link" routerLink="/shop">Continue Shopping</a>
+          <a class="primary-checkout" routerLink="/checkout">Submit Request</a>
+          <a class="secondary-link" routerLink="/shop">Continue Browsing</a>
         </div>
       </aside>
     </div>
   } @else {
     <div class="basket-empty">
       <div class="empty-card">
-        <span class="basket-kicker">Your Cart</span>
-        <h1>Your basket is empty.</h1>
-        <p>Explore the marketplace and add products to start building your order.</p>
-        <a routerLink="/shop" class="primary-checkout">Continue Shopping</a>
+        <span class="basket-kicker">Request List</span>
+        <h1>Your request list is empty.</h1>
+        <p>Browse the catalog and add clothing items to start a school support request.</p>
+        <a routerLink="/shop" class="primary-checkout">Browse Items</a>
       </div>
     </div>
   }

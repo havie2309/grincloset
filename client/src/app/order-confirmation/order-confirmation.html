@@ -3,21 +3,21 @@
     <div class="confirmation-shell">
       <section class="confirmation-main">
         <div class="confirmation-header-card">
-          <span class="confirmation-kicker">Order Complete</span>
-          <h1>Your order has been confirmed.</h1>
+          <span class="confirmation-kicker">Request Submitted</span>
+          <h1>Your request has been confirmed.</h1>
           <p>
-            Thanks for shopping with us. Your order is now in the system and ready for the next step.
+            Thanks for submitting your school clothing request. It is now in the system and ready for review.
           </p>
         </div>
 
         <div class="confirmation-details-card">
           <div class="order-top-row">
             <div>
-              <p class="order-label">Order number</p>
+              <p class="order-label">Request number</p>
               <h2>#{{ order.id }}</h2>
             </div>
             <div class="order-date-block">
-              <p class="order-label">Placed on</p>
+              <p class="order-label">Submitted on</p>
               <strong>{{ order.createdAt | date:'medium' }}</strong>
             </div>
           </div>
@@ -26,27 +26,27 @@
             @for (item of order.items; track item.productId) {
               <div class="order-item">
                 <div>
-                  <h3>{{ item.productName || 'Product #' + item.productId }}</h3>
+                  <h3>{{ item.productName || 'Item #' + item.productId }}</h3>
                   <p>Quantity: {{ item.quantity }}</p>
                 </div>
-                <strong>${{ item.price | number:'1.2-2' }}</strong>
+                <strong>{{ item.quantity }} item(s)</strong>
               </div>
             }
           </div>
 
           <div class="order-total-row">
-            <span>Total paid</span>
-            <strong>${{ order.total | number:'1.2-2' }}</strong>
+            <span>Total items requested</span>
+            <strong>{{ order.items.length }}</strong>
           </div>
         </div>
       </section>
 
       <aside class="confirmation-side">
         <div class="summary-card">
-          <span class="summary-kicker">What’s Next</span>
+          <span class="summary-kicker">What's Next</span>
           <h2>Everything is set.</h2>
           <p>
-            You can continue shopping or review your order history anytime from your account.
+            You can continue browsing or review your request history anytime from your account.
           </p>
 
           <div class="summary-points">
@@ -60,8 +60,8 @@
             </div>
           </div>
 
-          <a routerLink="/shop" class="primary-action">Continue Shopping</a>
-          <a routerLink="/orders" class="secondary-action">View All Orders</a>
+          <a routerLink="/shop" class="primary-action">Browse More Items</a>
+          <a routerLink="/orders" class="secondary-action">View All Requests</a>
         </div>
       </aside>
     </div>

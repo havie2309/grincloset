@@ -1,4 +1,4 @@
-:host {
+﻿:host {
   display: block;
   height: 100%;
 }
@@ -8,27 +8,27 @@
   display: flex;
   flex-direction: column;
   background: #fff;
-  border: 2px solid #fbc8e0;
+  border: 2px solid #f1c2c2;
   border-radius: 24px;
   overflow: hidden;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 
   &:hover {
     transform: translateY(-6px);
-    box-shadow: 0 20px 48px rgba(232, 96, 154, 0.18);
-    border-color: #e8609a;
+    box-shadow: 0 20px 48px rgba(198, 40, 40, 0.18);
+    border-color: #c62828;
   }
 }
 
 .image-link {
   display: block;
-  background: #fde8f2;
+  background: #fff1f1;
   aspect-ratio: 1 / 1;
   overflow: hidden;
   position: relative;
 
   &::after {
-    content: '🐾';
+    content: '';
     position: absolute;
     bottom: 8px;
     right: 10px;
@@ -58,7 +58,7 @@
   border: none;
   border-radius: 999px;
   padding: 0.55rem 1.1rem;
-  background: #e8609a;
+  background: #c62828;
   color: #fff;
   font-weight: 800;
   font-size: 0.85rem;
@@ -66,7 +66,7 @@
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 16px rgba(232, 96, 154, 0.4);
+  box-shadow: 0 4px 16px rgba(198, 40, 40, 0.4);
   z-index: 1;
 
   &--done {
@@ -84,13 +84,15 @@
   position: absolute;
   top: 0.6rem;
   right: 0.6rem;
-  width: 34px;
+  min-width: 58px;
   height: 34px;
-  border-radius: 50%;
+  padding: 0 0.75rem;
+  border-radius: 999px;
   border: none;
   background: rgba(255, 255, 255, 0.9);
   color: #cba0b8;
-  font-size: 1.1rem;
+  font-size: 0.72rem;
+  font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -101,14 +103,15 @@
   z-index: 1;
   opacity: 0;
   transform: scale(0.8);
+  white-space: nowrap;
 
   &--active {
-    color: #e8609a;
+    color: #c62828;
     opacity: 1 !important;
     transform: scale(1) !important;
   }
 
-  &:hover { transform: scale(1.15) !important; color: #e8609a; }
+  &:hover { transform: scale(1.15) !important; color: #c62828; }
 }
 
 .market-card:hover .wishlist-btn {
@@ -139,11 +142,12 @@
   padding: 0.3rem 0.7rem;
   font-size: 0.76rem;
   font-weight: 800;
+  white-space: nowrap;
 }
 
 .meta-pill {
-  background: #fde8f2;
-  color: #e8609a;
+  background: #fff1f1;
+  color: #c62828;
 }
 
 .stock-pill {
@@ -164,15 +168,15 @@
 }
 
 .market-card h3 a {
-  color: #2e1f2b;
+  color: #2c1717;
   text-decoration: none;
 
-  &:hover { color: #e8609a; }
+  &:hover { color: #c62828; }
 }
 
 .description {
   margin: 0;
-  color: #a67f97;
+  color: #9b6b6b;
   font-size: 0.9rem;
   line-height: 1.55;
   display: -webkit-box;
@@ -192,7 +196,7 @@
 
 .price-label {
   display: block;
-  color: #a67f97;
+  color: #9b6b6b;
   font-size: 0.75rem;
   margin-bottom: 0.15rem;
   font-weight: 700;
@@ -201,9 +205,10 @@
 }
 
 .price-row strong {
-  color: #e8609a;
-  font-size: 1.2rem;
-  font-weight: 900;
+  color: #2c1717;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.4;
 }
 
 .details-link {
@@ -212,7 +217,7 @@
   justify-content: center;
   border-radius: 999px;
   padding: 0.6rem 1.1rem;
-  background: #e8609a;
+  background: #c62828;
   color: #fff;
   text-decoration: none;
   font-weight: 800;
@@ -221,7 +226,7 @@
   transition: background 0.18s ease;
 
   &:hover {
-    background: #d44f8a;
+    background: #a61d1d;
     color: #fff;
   }
 }
@@ -232,3 +237,4 @@
   .price-row { flex-direction: column; align-items: stretch; }
   .details-link { width: 100%; text-align: center; }
 }
+

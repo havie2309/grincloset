@@ -1,7 +1,7 @@
 <div class="order-detail-page">
   @if (loading) {
     <div class="state-card">
-      <p>Loading order...</p>
+      <p>Loading request...</p>
     </div>
   } @else if (error) {
     <div class="state-card error-state">
@@ -12,8 +12,8 @@
       <section class="order-detail-main">
         <div class="detail-header-card">
           <div>
-            <span class="detail-kicker">Order Detail</span>
-            <h1>Order #{{ order.id }}</h1>
+            <span class="detail-kicker">Request Detail</span>
+            <h1>Request #{{ order.id }}</h1>
             <p>{{ order.createdAt | date:'medium' }}</p>
           </div>
 
@@ -26,7 +26,7 @@
           @for (item of order.items; track item.productId) {
             <article class="detail-item-row">
               <div>
-                <p class="item-label">Product ID</p>
+                <p class="item-label">Item ID</p>
                 <h3>#{{ item.productId }}</h3>
               </div>
 
@@ -36,31 +36,31 @@
               </div>
 
               <div>
-                <p class="item-label">Price</p>
-                <strong>${{ item.price | number:'1.2-2' }}</strong>
+                <p class="item-label">Type</p>
+                <strong>Clothing support</strong>
               </div>
 
               <div>
-                <p class="item-label">Subtotal</p>
-                <strong>${{ item.price * item.quantity | number:'1.2-2' }}</strong>
+                <p class="item-label">Status</p>
+                <strong>{{ order.status }}</strong>
               </div>
             </article>
           }
 
           <div class="detail-total-row">
-            <span>Total</span>
-            <strong>${{ total | number:'1.2-2' }}</strong>
+            <span>Total items</span>
+            <strong>{{ total }}</strong>
           </div>
         </div>
 
-        <a routerLink="/orders" class="secondary-action">Back to Orders</a>
+        <a routerLink="/orders" class="secondary-action">Back to Requests</a>
       </section>
 
       <aside class="order-detail-side">
         <div class="summary-card">
           <span class="summary-kicker">Summary</span>
           <h2>{{ order.items.length }}</h2>
-          <p>Total items included in this order.</p>
+          <p>Total items included in this request.</p>
 
           <div class="summary-points">
             <div>
@@ -68,8 +68,8 @@
               <strong>{{ order.status }}</strong>
             </div>
             <div>
-              <span>Total</span>
-              <strong>${{ total | number:'1.2-2' }}</strong>
+              <span>Total items</span>
+              <strong>{{ total }}</strong>
             </div>
           </div>
         </div>

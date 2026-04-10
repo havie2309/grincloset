@@ -1,22 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
 
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --pink:        #e8609a;
-  --pink-light:  #fde8f2;
-  --pink-mid:    #fbc8e0;
+  --pink:        #c62828;
+  --pink-light:  #fff1f1;
+  --pink-mid:    #f1c2c2;
   --blue-light:  #dff0fb;
   --blue-mid:    #b8dcf5;
   --cream:       #fffaf8;
-  --text-dark:   #2e1f2b;
-  --text-mid:    #6b4e63;
-  --text-soft:   #a67f97;
+  --text-dark:   #2c1717;
+  --text-mid:    #6f4343;
+  --text-soft:   #9b6b6b;
   --radius-pill: 999px;
   --radius-card: 24px;
   --radius-sm:   14px;
-  --shadow-soft: 0 8px 32px rgba(232, 96, 154, 0.10);
-  --shadow-card: 0 16px 48px rgba(232, 96, 154, 0.12);
+  --shadow-soft: 0 8px 32px rgba(198, 40, 40, 0.10);
+  --shadow-card: 0 16px 48px rgba(198, 40, 40, 0.12);
 }
 
 html, body {
@@ -55,7 +55,7 @@ button, input, select, textarea {
   &:focus {
     outline: none;
     border-color: var(--pink) !important;
-    box-shadow: 0 0 0 3px rgba(232, 96, 154, 0.15) !important;
+    box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.15) !important;
   }
 }
 

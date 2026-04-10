@@ -1,29 +1,26 @@
 <div class="chat-wrap">
-  <!-- Toggle button -->
-  <button class="chat-fab" (click)="toggle()" [class.chat-fab--open]="open" aria-label="Open florist assistant">
+  <button class="chat-fab" (click)="toggle()" [class.chat-fab--open]="open" aria-label="Open style assistant">
     @if (open) {
-      <span>✕</span>
+      <span>Close</span>
     } @else {
-      <span class="fab-icon">🌸</span>
-      <span class="fab-label">Ask Florist</span>
+      <span class="fab-icon">SC</span>
+      <span class="fab-label">Ask Stylist</span>
     }
   </button>
 
-  <!-- Chat window -->
   @if (open) {
     <div class="chat-window">
       <div class="chat-header">
-        <div class="chat-avatar">🌸</div>
+        <div class="chat-avatar">SC</div>
         <div>
-          <strong>Snoopy Petal AI</strong>
-          <span>Your personal florist</span>
+          <strong>Squirrel Closet AI</strong>
+          <span>Your personal style guide</span>
         </div>
       </div>
 
       <div class="chat-messages" #messagesEl>
         @for (msg of messages; track $index) {
           <div class="msg-row" [class.msg-row--user]="msg.role === 'user'">
-
             @if (msg.loading) {
               <div class="bubble bubble--assistant bubble--loading">
                 <span></span><span></span><span></span>
@@ -34,7 +31,7 @@
               </div>
             } @else if (msg.response) {
               <div class="bubble bubble--assistant">
-                <div class="tone-badge">{{ toneEmoji(msg.response.tone) }} {{ msg.response.tone }}</div>
+                <div class="tone-badge">{{ toneLabel(msg.response.tone) }}</div>
                 <p>{{ msg.response.message }}</p>
               </div>
               @for (s of msg.response.suggestions; track s.productId) {
@@ -44,8 +41,8 @@
                     <strong>{{ s.product.name }}</strong>
                     <span class="suggestion-reason">{{ s.reason }}</span>
                     <div class="suggestion-footer">
-                      <strong class="suggestion-price">${{ s.product.price | number:'1.2-2' }}</strong>
-                      <button class="suggestion-add" (click)="addToBasket(s.product)">+ Basket</button>
+                      <strong class="suggestion-price">School support item</strong>
+                      <button class="suggestion-add" (click)="addToBasket(s.product)">+ Add to List</button>
                     </div>
                   </div>
                 </div>
@@ -60,7 +57,7 @@
           class="chat-input"
           [(ngModel)]="input"
           (keydown)="onKeydown($event)"
-          placeholder="e.g. flowers for my mum, she loves purple, ~$40"
+          placeholder="e.g. need a hoodie for middle school, size medium"
           rows="2">
         </textarea>
         <button class="chat-send" (click)="send()" [disabled]="!input.trim()">Send</button>

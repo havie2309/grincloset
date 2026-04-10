@@ -1,4 +1,4 @@
-:host { display: block; }
+﻿:host { display: block; }
 
 .confirmation-page {
   min-height: 100vh;
@@ -26,7 +26,7 @@
 .summary-card,
 .loading-card {
   background: rgba(255, 255, 255, 0.96);
-  border: 2px solid #fbc8e0;
+  border: 2px solid #f1c2c2;
   border-radius: 28px;
 }
 
@@ -39,20 +39,20 @@
   gap: 0.4rem;
   padding: 0.4rem 0.9rem;
   border-radius: 999px;
-  background: #fde8f2;
-  color: #e8609a;
+  background: #fff1f1;
+  color: #c62828;
   font-size: 0.8rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   margin-bottom: 1rem;
 
-  &::before { content: '🐾'; font-size: 13px; }
+  &::before { content: ''; font-size: 13px; }
 }
 
 .confirmation-header-card h1 {
   margin: 0 0 0.75rem;
-  color: #2e1f2b;
+  color: #2c1717;
   font-size: clamp(1.9rem, 3vw, 2.7rem);
   line-height: 1.1;
   font-weight: 900;
@@ -61,7 +61,7 @@
 .confirmation-header-card p,
 .summary-card p {
   margin: 0;
-  color: #a67f97;
+  color: #9b6b6b;
   line-height: 1.7;
   font-weight: 600;
 }
@@ -79,7 +79,7 @@
 
 .order-label {
   margin: 0 0 0.3rem;
-  color: #a67f97;
+  color: #9b6b6b;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   font-size: 0.78rem;
@@ -88,13 +88,13 @@
 
 .order-top-row h2 {
   margin: 0;
-  color: #e8609a;
+  color: #c62828;
   font-size: 2rem;
   font-weight: 900;
 }
 
 .order-date-block strong {
-  color: #2e1f2b;
+  color: #2c1717;
   font-weight: 800;
 }
 
@@ -111,28 +111,28 @@
   gap: 1rem;
   padding: 1rem;
   border-radius: 18px;
-  border: 2px solid #fde8f2;
+  border: 2px solid #fff1f1;
   background: #fffaf8;
   transition: border-color 0.18s ease;
 
-  &:hover { border-color: #fbc8e0; }
+  &:hover { border-color: #f1c2c2; }
 }
 
 .order-item h3 {
   margin: 0 0 0.25rem;
-  color: #2e1f2b;
+  color: #2c1717;
   font-size: 1rem;
   font-weight: 800;
 }
 
 .order-item p {
   margin: 0;
-  color: #a67f97;
+  color: #9b6b6b;
   font-weight: 600;
 }
 
 .order-item strong {
-  color: #e8609a;
+  color: #c62828;
   font-size: 1rem;
   font-weight: 900;
   white-space: nowrap;
@@ -141,7 +141,7 @@
 .order-total-row {
   margin-top: 1.25rem;
   padding-top: 1rem;
-  border-top: 2px solid #fde8f2;
+  border-top: 2px solid #fff1f1;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -149,12 +149,12 @@
 }
 
 .order-total-row span {
-  color: #a67f97;
+  color: #9b6b6b;
   font-weight: 700;
 }
 
 .order-total-row strong {
-  color: #e8609a;
+  color: #c62828;
   font-size: 1.5rem;
   font-weight: 900;
 }
@@ -167,7 +167,7 @@
 
 .summary-card h2 {
   margin: 0.15rem 0 0.75rem;
-  color: #e8609a;
+  color: #c62828;
   font-size: 1.9rem;
   font-weight: 900;
 }
@@ -185,16 +185,16 @@
   padding: 0.9rem 1rem;
   border-radius: 18px;
   background: #fffaf8;
-  border: 2px solid #fde8f2;
+  border: 2px solid #fff1f1;
 }
 
 .summary-points span {
-  color: #a67f97;
+  color: #9b6b6b;
   font-weight: 600;
 }
 
 .summary-points strong {
-  color: #2e1f2b;
+  color: #2c1717;
   font-weight: 800;
 }
 
@@ -213,21 +213,21 @@
 }
 
 .primary-action {
-  background: #e8609a;
+  background: #c62828;
   color: #fff;
   border: 0;
   cursor: pointer;
 
-  &:hover { background: #d44f8a; color: #fff; }
+  &:hover { background: #a61d1d; color: #fff; }
 }
 
 .secondary-action {
   margin-top: 0.85rem;
   background: #fff;
-  color: #6b4e63;
-  border: 2px solid #fbc8e0;
+  color: #6f4343;
+  border: 2px solid #f1c2c2;
 
-  &:hover { color: #e8609a; border-color: #e8609a; background: #fde8f2; }
+  &:hover { color: #c62828; border-color: #c62828; background: #fff1f1; }
 }
 
 .confirmation-loading { max-width: 520px; margin: 3rem auto 0; }
@@ -248,3 +248,4 @@
   .confirmation-header-card, .confirmation-details-card, .summary-card { padding: 1.3rem; border-radius: 24px; }
   .order-item, .order-total-row { flex-direction: column; align-items: stretch; }
 }
+

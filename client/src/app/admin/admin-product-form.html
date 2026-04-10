@@ -4,11 +4,11 @@
       <div class="admin-header-card">
         <div>
           <span class="admin-kicker">Catalog Editor</span>
-          <h1>{{ isEditMode ? 'Edit product details.' : 'Create a new product.' }}</h1>
+          <h1>{{ isEditMode ? 'Edit item details.' : 'Create a new clothing item.' }}</h1>
           <p>
             {{ isEditMode
-              ? 'Update your product information and keep the storefront listing current.'
-              : 'Add a new item to your storefront catalog with pricing, stock, and image information.' }}
+              ? 'Update the item information and keep the donation catalog current.'
+              : 'Add a new clothing item to the donation catalog with stock and image information.' }}
           </p>
         </div>
 
@@ -40,11 +40,6 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label">Price</label>
-            <input type="number" step="0.01" class="form-control" formControlName="price">
-          </div>
-
-          <div class="form-group">
             <label class="form-label">Stock Quantity</label>
             <input type="number" class="form-control" formControlName="stockQuantity">
           </div>
@@ -56,7 +51,7 @@
         </div>
 
         <button type="submit" class="primary-action" [disabled]="loading">
-          {{ isEditMode ? 'Update Product' : 'Create Product' }}
+          {{ isEditMode ? 'Update Item' : 'Create Item' }}
         </button>
       </form>
     </section>
@@ -66,7 +61,7 @@
         <span class="summary-kicker">Editing</span>
         <h2>{{ isEditMode ? 'Existing item' : 'New listing' }}</h2>
         <p>
-          Use this form to manage product content, pricing, stock availability, and image references.
+          Use this form to manage donation catalog content, stock availability, and image references.
         </p>
 
         <div class="summary-points">

@@ -1,28 +1,28 @@
 <article class="market-card">
   <a class="image-link" [routerLink]="['/shop', product.id]">
     <img
-      [src]="product.imageUrl || 'https://placehold.co/600x600?text=Product'"
+      [src]="product.imageUrl || 'https://placehold.co/600x600?text=Item'"
       [alt]="product.name" />
     <button
       class="quick-add"
       [class.quick-add--done]="added"
       (click)="addToBasket($event)">
-      {{ added ? '✓ Added' : '+ Basket' }}
+      {{ added ? 'Added to List' : 'Add to List' }}
     </button>
     <button
       class="wishlist-btn"
       [class.wishlist-btn--active]="wishlist.isWishlisted(product.id)"
       (click)="toggleWishlist($event)"
-      [attr.aria-label]="wishlist.isWishlisted(product.id) ? 'Remove from wishlist' : 'Add to wishlist'">
-      {{ wishlist.isWishlisted(product.id) ? '♥' : '♡' }}
+      [attr.aria-label]="wishlist.isWishlisted(product.id) ? 'Remove from saved list' : 'Save this item'">
+      {{ wishlist.isWishlisted(product.id) ? 'Saved' : 'Save' }}
     </button>
   </a>
 
   <div class="market-card-body">
     <div class="meta-row">
-      <span class="meta-pill">Featured</span>
+      <span class="meta-pill">Donation item</span>
       <span class="stock-pill" [class.low-stock]="product.stockQuantity <= 5">
-        {{ product.stockQuantity > 0 ? (product.stockQuantity + ' left') : 'Out of stock' }}
+        {{ product.stockQuantity > 5 ? 'Ready to request' : product.stockQuantity > 0 ? 'Limited availability' : 'Unavailable' }}
       </span>
     </div>
 
@@ -33,11 +33,7 @@
     <p class="description">{{ product.description }}</p>
 
     <div class="price-row">
-      <div>
-        <span class="price-label">Starting from</span>
-        <strong>${{ product.price | number:'1.2-2' }}</strong>
-      </div>
-      <a [routerLink]="['/shop', product.id]" class="details-link">View Details</a>
+      <a [routerLink]="['/shop', product.id]" class="details-link">View Item</a>
     </div>
   </div>
 </article>

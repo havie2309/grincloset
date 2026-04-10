@@ -1,4 +1,4 @@
-:host { display: block; }
+﻿:host { display: block; }
 
 .profile-page {
   min-height: 100vh;
@@ -25,7 +25,7 @@
 .profile-card,
 .profile-summary {
   background: rgba(255, 255, 255, 0.96);
-  border: 2px solid #fbc8e0;
+  border: 2px solid #f1c2c2;
   border-radius: 28px;
 }
 
@@ -38,20 +38,20 @@
   gap: 0.4rem;
   padding: 0.4rem 0.9rem;
   border-radius: 999px;
-  background: #fde8f2;
-  color: #e8609a;
+  background: #fff1f1;
+  color: #c62828;
   font-size: 0.8rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   margin-bottom: 1rem;
 
-  &::before { content: '🐾'; font-size: 13px; }
+  &::before { content: ''; font-size: 13px; }
 }
 
 .profile-card h1 {
   margin: 0 0 0.75rem;
-  color: #2e1f2b;
+  color: #2c1717;
   font-size: clamp(1.35rem, 2.6vw, 2rem);
   line-height: 1.1;
   font-weight: 900;
@@ -59,7 +59,7 @@
 
 .profile-card p,
 .profile-summary p {
-  color: #a67f97;
+  color: #9b6b6b;
   line-height: 1.7;
   font-weight: 600;
 }
@@ -75,16 +75,16 @@
   padding: 1rem;
   border-radius: 18px;
   background: #fffaf8;
-  border: 2px solid #fde8f2;
+  border: 2px solid #fff1f1;
   transition: border-color 0.18s ease;
 
-  &:hover { border-color: #fbc8e0; }
+  &:hover { border-color: #f1c2c2; }
 }
 
 .info-box span {
   display: block;
   margin-bottom: 0.3rem;
-  color: #a67f97;
+  color: #9b6b6b;
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -92,7 +92,7 @@
 }
 
 .info-box strong {
-  color: #2e1f2b;
+  color: #2c1717;
   font-size: 1rem;
   font-weight: 800;
 }
@@ -122,25 +122,25 @@
 }
 
 .primary-action {
-  background: #e8609a;
+  background: #c62828;
   color: #fff;
 
-  &:hover { background: #d44f8a; color: #fff; }
+  &:hover { background: #a61d1d; color: #fff; }
 }
 
 .secondary-action {
   background: #fff;
-  color: #6b4e63;
-  border: 2px solid #fbc8e0;
+  color: #6f4343;
+  border: 2px solid #f1c2c2;
 
-  &:hover { color: #e8609a; border-color: #e8609a; background: #fde8f2; }
+  &:hover { color: #c62828; border-color: #c62828; background: #fff1f1; }
 }
 
 .profile-summary { padding: 1.5rem; }
 
 .profile-summary h2 {
   margin: 0.15rem 0 0.75rem;
-  color: #e8609a;
+  color: #c62828;
   font-size: 1.7rem;
   font-weight: 900;
 }
@@ -155,12 +155,12 @@
   padding: 0.9rem 1rem;
   border-radius: 18px;
   background: #fffaf8;
-  border: 2px solid #fde8f2;
+  border: 2px solid #fff1f1;
 }
 
 .summary-points span {
   display: block;
-  color: #a67f97;
+  color: #9b6b6b;
   font-size: 0.78rem;
   margin-bottom: 0.25rem;
   text-transform: uppercase;
@@ -169,7 +169,7 @@
 }
 
 .summary-points strong {
-  color: #2e1f2b;
+  color: #2c1717;
   font-weight: 800;
 }
 
@@ -184,3 +184,4 @@
   .profile-actions { flex-direction: column; }
   .primary-action, .secondary-action { width: 100%; }
 }
+

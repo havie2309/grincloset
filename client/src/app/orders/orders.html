@@ -3,10 +3,10 @@
     <div class="orders-shell">
       <section class="orders-main">
         <div class="orders-header-card">
-          <span class="orders-kicker">My Orders</span>
-          <h1>Track every order in one place.</h1>
+          <span class="orders-kicker">My Requests</span>
+          <h1>Track every request in one place.</h1>
           <p>
-            Review your recent purchases, monitor status updates, and open full order details whenever needed.
+            Review your submitted clothing requests, monitor status updates, and open full request details whenever needed.
           </p>
         </div>
 
@@ -15,12 +15,12 @@
             <article class="order-row">
               <div class="order-row-main">
                 <div>
-                  <p class="order-label">Order number</p>
+                  <p class="order-label">Request number</p>
                   <h3>#{{ order.id }}</h3>
                 </div>
 
                 <div>
-                  <p class="order-label">Placed on</p>
+                  <p class="order-label">Submitted on</p>
                   <strong>{{ order.createdAt | date:'mediumDate' }}</strong>
                 </div>
 
@@ -30,8 +30,8 @@
                 </div>
 
                 <div>
-                  <p class="order-label">Total</p>
-                  <strong>${{ order.total | number:'1.2-2' }}</strong>
+                  <p class="order-label">Support type</p>
+                  <strong>School clothing</strong>
                 </div>
               </div>
 
@@ -53,11 +53,11 @@
         <div class="summary-card">
           <span class="summary-kicker">Overview</span>
           <h2>{{ orders.length }}</h2>
-          <p>Total orders currently available in your account history.</p>
+          <p>Total requests currently available in your account history.</p>
 
           <div class="summary-points">
             <div>
-              <span>Latest order</span>
+              <span>Latest request</span>
               <strong>#{{ orders[0].id }}</strong>
             </div>
             <div>
@@ -66,17 +66,17 @@
             </div>
           </div>
 
-          <a routerLink="/shop" class="primary-action">Continue Shopping</a>
+          <a routerLink="/shop" class="primary-action">Browse More Items</a>
         </div>
       </aside>
     </div>
   } @else {
     <div class="orders-empty">
       <div class="empty-card">
-        <span class="orders-kicker">My Orders</span>
-        <h1>No orders yet.</h1>
-        <p>Start shopping and your order history will appear here once you complete checkout.</p>
-        <a routerLink="/shop" class="primary-action">Start Shopping</a>
+        <span class="orders-kicker">My Requests</span>
+        <h1>No requests yet.</h1>
+        <p>Start browsing and your request history will appear here once you submit a list.</p>
+        <a routerLink="/shop" class="primary-action">Browse Items</a>
       </div>
     </div>
   }

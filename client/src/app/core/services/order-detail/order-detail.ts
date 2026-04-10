@@ -42,7 +42,7 @@ export class OrderDetail implements OnInit {
   }
 
   get total(): number {
-    return this.order?.items.reduce((sum: number, item: OrderItem) => sum + item.price * item.quantity, 0) ?? 0;
+    return this.order?.items.reduce((sum: number, item: OrderItem) => sum + item.quantity, 0) ?? 0;
   }
 
   getStatusClass(status: string): string {

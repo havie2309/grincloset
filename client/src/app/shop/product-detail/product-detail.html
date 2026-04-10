@@ -4,34 +4,33 @@
       <div class="detail-gallery">
         <div class="detail-image-card">
           <img
-            [src]="product.imageUrl || 'https://placehold.co/900x900?text=Product'"
+            [src]="product.imageUrl || 'https://placehold.co/900x900?text=Item'"
             [alt]="product.name" />
         </div>
 
         <div class="detail-mini-info">
           <div class="mini-info-card">
-            <span>Availability</span>
-            <strong>{{ product.stockQuantity > 0 ? 'In stock' : 'Out of stock' }}</strong>
+            <span>Closet Type</span>
+            <strong>Donation closet item</strong>
           </div>
           <div class="mini-info-card">
-            <span>Units left</span>
-            <strong>{{ product.stockQuantity }}</strong>
+            <span>Request Flow</span>
+            <strong>Add to your list and submit for review</strong>
           </div>
           <div class="mini-info-card">
-            <span>Status</span>
-            <strong>{{ product.stockQuantity > 0 ? 'Available now' : 'Unavailable' }}</strong>
+            <span>Use case</span>
+            <strong>Student and community donation support</strong>
           </div>
         </div>
       </div>
 
       <div class="detail-content">
-        <span class="detail-kicker">Marketplace Pick</span>
+        <span class="detail-kicker">Donation Closet Item</span>
         <h1>{{ product.name }}</h1>
 
         <div class="detail-price-row">
-          <h2>${{ product.price | number:'1.2-2' }}</h2>
           <span class="stock-badge" [class.low-stock]="product.stockQuantity <= 5">
-            {{ product.stockQuantity > 5 ? 'Ready to ship' : 'Limited stock' }}
+            {{ product.stockQuantity > 5 ? 'Ready to request' : product.stockQuantity > 0 ? 'Limited availability' : 'Unavailable' }}
           </span>
         </div>
 
@@ -41,20 +40,20 @@
 
         <div class="detail-highlights">
           <div class="highlight-card">
-            <span>Curated quality</span>
-            <strong>Selected for modern everyday use</strong>
+            <span>Support first</span>
+            <strong>Shared through student and community donation programs</strong>
           </div>
           <div class="highlight-card">
-            <span>Fast basket flow</span>
-            <strong>Add now and continue to secure checkout</strong>
+            <span>Easy request flow</span>
+            <strong>Add to your list and send it for review without a checkout flow</strong>
           </div>
         </div>
 
         <div class="detail-actions">
           <button class="primary-action" [class.primary-action--added]="added" (click)="addToBasket()" [disabled]="added">
-            {{ added ? '✓ Added to Basket' : 'Add to Basket' }}
+            {{ added ? 'Added to Request List' : 'Add to Request List' }}
           </button>
-          <a routerLink="/shop" class="secondary-action">Back to Shop</a>
+          <a routerLink="/shop" class="secondary-action">Back to Catalog</a>
         </div>
       </div>
     </div>

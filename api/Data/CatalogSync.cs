@@ -1,0 +1,53 @@
+using Microsoft.EntityFrameworkCore;
+using Skinet.Api.Models;
+
+namespace Skinet.Api.Data;
+
+public static class CatalogSync
+{
+    public static async Task SyncAsync(AppDbContext db)
+    {
+        var catalog = CatalogData.Products;
+        var existing = await db.Products.ToDictionaryAsync(p => p.Id);
+        var validIds = catalog.Select(p => p.Id).ToHashSet();
+
+        foreach (var seed in catalog)
+        {
+            if (existing.TryGetValue(seed.Id, out var product))
+            {
+                product.Name = seed.Name;
+                product.Brand = seed.Brand;
+                product.Category = seed.Category;
+                product.Description = seed.Description;
+                product.Price = seed.Price;
+                product.StockQuantity = seed.StockQuantity;
+                product.ImageUrl = seed.ImageUrl;
+            }
+            else
+            {
+                db.Products.Add(new Product
+                {
+                    Id = seed.Id,
+                    Name = seed.Name,
+                    Brand = seed.Brand,
+                    Category = seed.Category,
+                    Description = seed.Description,
+                    Price = seed.Price,
+                    StockQuantity = seed.StockQuantity,
+                    ImageUrl = seed.ImageUrl
+                });
+            }
+        }
+
+        var extras = await db.Products
+            .Where(product => !validIds.Contains(product.Id))
+            .ToListAsync();
+
+        if (extras.Count > 0)
+        {
+            db.Products.RemoveRange(extras);
+        }
+
+        await db.SaveChangesAsync();
+    }
+}

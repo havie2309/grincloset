@@ -1,46 +1,91 @@
 <nav class="site-nav">
   <div class="site-nav__inner">
-    <a class="brand-mark" routerLink="/shop">
-      <img src="assets/logo.png" alt="Skynet logo" class="brand-logo" />
-      <div class="brand-copy">
-        <strong>Snoopy Petal</strong>
-        <span>Let's flowers love you</span>
+    <div class="utility-row">
+      <div class="utility-icons" aria-hidden="true">
+        <span>fb</span>
+        <span>ig</span>
+        <span>yt</span>
       </div>
-    </a>
+      <div class="utility-meta">
+        <span>USD $</span>
+        <span>English</span>
+      </div>
+    </div>
 
-    <div class="site-nav__actions">
-      <div class="nav-primary">
-        <a routerLink="/basket" class="nav-chip basket-chip">
+    <div class="main-row">
+      <a class="brand-mark" routerLink="/shop">
+        <div class="brand-badge" aria-hidden="true">SC</div>
+        <div class="brand-copy">
+          <strong>Squirrel Closet</strong>
+          <span>Bold red style for every day</span>
+        </div>
+      </a>
+
+      <div class="search-shell">
+        <input
+          #searchInput
+          type="text"
+          class="search-input"
+          placeholder="Enter your product name..."
+          (keydown.enter)="runSearch(searchInput.value)" />
+        <button type="button" class="search-btn" (click)="runSearch(searchInput.value)">
+          Search
+        </button>
+      </div>
+
+      <div class="action-row">
+        @if (authService.currentUser()) {
+          <a routerLink="/profile" class="action-chip">
+            <span class="action-chip__icon">A</span>
+            <span>Account</span>
+          </a>
+          <a routerLink="/orders" class="action-chip">
+            <span class="action-chip__icon">O</span>
+            <span>Orders</span>
+          </a>
+        } @else {
+          <a routerLink="/login" class="action-chip">
+            <span class="action-chip__icon">L</span>
+            <span>Login</span>
+          </a>
+          <a routerLink="/register" class="action-chip action-chip--solid">
+            <span class="action-chip__icon">R</span>
+            <span>Register</span>
+          </a>
+        }
+
+        <a routerLink="/basket" class="action-chip action-chip--basket">
+          <span class="action-chip__icon">B</span>
           <span>Basket</span>
           @if (basketService.itemCount() > 0) {
             <span class="basket-count">{{ basketService.itemCount() }}</span>
           }
         </a>
+      </div>
+    </div>
 
-        @if (authService.currentUser()) {
-          <a routerLink="/orders" class="nav-chip">My Orders</a>
-          <a routerLink="/profile" class="nav-chip">Profile</a>
-        } @else {
-          <a routerLink="/login" class="nav-chip">Login</a>
-          <a routerLink="/register" class="nav-chip nav-chip--solid">Register</a>
+    <div class="category-row">
+      <div class="category-links">
+        @for (shortcut of navShortcuts; track shortcut.label) {
+          <button
+            type="button"
+            class="category-link"
+            [class.category-link--active]="isShortcutActive(shortcut)"
+            (click)="openShortcut(shortcut)">
+            {{ shortcut.label }}
+          </button>
         }
       </div>
 
-      @if (authService.currentUser()) {
-        <div class="nav-secondary">
-          @if (authService.currentUser()?.role === 'Admin') {
-            <a routerLink="/admin/products" class="nav-chip nav-chip--admin">Admin</a>
-            <a routerLink="/admin/orders" class="nav-chip nav-chip--admin">Orders</a>
-          }
-          <div class="user-pill">
-            {{ authService.currentUser()!.email }}
-          </div>
-
-          <button class="nav-chip nav-chip--danger" (click)="authService.logout()">
-            Logout
-          </button>
-        </div>
-      }
+      <div class="category-actions">
+        @if (authService.currentUser()?.role === 'Admin') {
+          <a routerLink="/admin/products" class="admin-link">Products</a>
+          <a routerLink="/admin/orders" class="admin-link">Orders</a>
+        }
+        @if (authService.currentUser()) {
+          <button type="button" class="logout-link" (click)="authService.logout()">Logout</button>
+        }
+      </div>
     </div>
   </div>
 </nav>

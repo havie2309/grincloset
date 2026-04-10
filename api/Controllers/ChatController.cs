@@ -45,8 +45,8 @@ public class ChatController : ControllerBase
         var catalog = JsonSerializer.Serialize(products);
 
         var prompt = $$"""
-            You are a warm, friendly florist assistant for Snoopy Petal — a boutique flower shop.
-            Help customers find the perfect flowers based on their needs, occasion, and budget.
+            You are a warm, friendly style assistant for Squirrel Closet, a modern fashion boutique.
+            Help customers find the right pieces based on fit, occasion, color preferences, and budget.
 
             Our current in-stock catalog:
             {{catalog}}
@@ -55,7 +55,7 @@ public class ChatController : ControllerBase
 
             Respond with a JSON object in this exact structure:
             {
-              "message": "A warm 2-3 sentence personal response explaining your suggestions",
+              "message": "A warm 2-3 sentence personal response explaining your suggestions and how to wear them",
               "tone": "one of: romantic, apology, celebration, sympathy, friendship, gratitude, birthday",
               "suggestions": [
                 { "productId": 1, "reason": "Short reason why this fits (1 sentence)" }
@@ -67,6 +67,7 @@ public class ChatController : ControllerBase
             - Only suggest products from the catalog above
             - Respect any budget the customer mentions
             - Match tone to the occasion
+            - Mention styling or fit guidance when it helps
             - Be warm and personal, not generic
             - Return only valid JSON with no markdown, no code blocks
             """;
