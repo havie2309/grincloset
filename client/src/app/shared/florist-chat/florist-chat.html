@@ -57,7 +57,7 @@
           class="chat-input"
           [(ngModel)]="input"
           (keydown)="onKeydown($event)"
-          placeholder="e.g. need a hoodie for middle school, size medium"
+          placeholder="e.g. How do I donate clothes? What items are available?"
           rows="2">
         </textarea>
         <button class="chat-send" (click)="send()" [disabled]="!input.trim()">Send</button>

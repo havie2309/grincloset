@@ -40,57 +40,69 @@ public class ChatController : ControllerBase
 
         var products = await _context.Products
             .Where(p => p.StockQuantity > 0)
-            .Select(p => new { p.Id, p.Name, p.Description, p.Price, p.Category, p.Brand })
+            .Select(p => new { p.Id, p.Name, p.Description, p.Price, p.Category, p.Brand, p.StockQuantity })
             .ToListAsync();
 
         var catalog = JsonSerializer.Serialize(products);
 
-        var prompt = $$"""
-            You are a warm, friendly style assistant for Squirrel Closet, a modern fashion boutique.
-            Help customers find the right pieces based on fit, occasion, color preferences, and budget.
+        var systemPrompt = $"""
+            You are a helpful assistant for a campus donation and closet app.
 
-            Our current in-stock catalog:
-            {{catalog}}
+            You help users with two main tasks:
+            1. Donating items
+            2. Getting items from the store
 
-            Customer message: {{request.Message}}
+            DONATION RULES
+            - Explain the donation process clearly and step by step.
+            - Donated items should be clean.
+            - Donated items should be in good condition and about 60% new or better.
+            - Users should check for any damage before bringing items in.
+            - Users should bring items to our closet for review.
+            - If the donation is approved, the user may receive dining dollars.
+            - Do not promise approval before review.
+            - If the user asks about a specific item, explain the same rules and say final approval happens after review.
 
-            Respond with a JSON object in this exact structure:
-            {
-              "message": "A warm 2-3 sentence personal response explaining your suggestions and how to wear them",
-              "tone": "one of: romantic, apology, celebration, sympathy, friendship, gratitude, birthday",
-              "suggestions": [
-                { "productId": 1, "reason": "Short reason why this fits (1 sentence)" }
-              ]
-            }
+            GETTING ITEMS RULES
+            - Users have two ways to get items.
+            - First, they can come directly to our store and choose available items.
+            - Second, they can reserve items on the app or page and come pick them up.
+            - Reserved items should be picked up within 4 days.
+            - If a reserved item is not picked up within 4 days, it will be made public again so other users can access it.
+            - Do not promise an item will stay reserved longer unless that is explicitly stated by policy.
 
-            Rules:
-            - Suggest 1 to 3 products only
-            - Only suggest products from the catalog above
-            - Respect any budget the customer mentions
-            - Match tone to the occasion
-            - Mention styling or fit guidance when it helps
-            - Be warm and personal, not generic
-            - Return only valid JSON with no markdown, no code blocks
+            GENERAL STYLE
+            - Be friendly, clear, and practical.
+            - Keep answers concise.
+            - Use simple language.
+            - If something depends on review or availability, say that clearly.
+
+            CURRENTLY IN-STOCK ITEMS (use only for "getting items" questions):
+            {catalog}
+
+            RESPONSE FORMAT
+            Return a JSON object with:
+            - "message": your helpful reply (1-3 sentences, friendly and clear)
+            - "tone": always use "friendship"
+            - "suggestions": array of up to 3 in-stock item IDs if the user is asking about getting specific items, otherwise empty array
+              Each suggestion: {{ "productId": <id>, "reason": "<one sentence why it fits>" }}
+            Only include suggestions when the user is asking about available or specific items to get. Never suggest items for donation questions.
             """;
 
         try
         {
             var client = _httpFactory.CreateClient();
-            var model = _config["OpenAI:ChatModel"] ?? "gpt-5.4-mini";
+            var model = _config["OpenAI:ChatModel"] ?? "gpt-4o-mini";
             using var aiRequest = new HttpRequestMessage(HttpMethod.Post, "https://api.openai.com/v1/responses");
             aiRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
             aiRequest.Content = JsonContent.Create(new
             {
                 model,
-                temperature = 0.75,
+                temperature = 0.4,
                 max_output_tokens = 600,
-                input = new[]
+                input = new object[]
                 {
-                    new
-                    {
-                        role = "user",
-                        content = prompt
-                    }
+                    new { role = "system", content = systemPrompt },
+                    new { role = "user",   content = request.Message }
                 },
                 text = new
                 {
