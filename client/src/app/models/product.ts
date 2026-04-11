@@ -5,6 +5,27 @@ export interface Product {
   price: number;
   stockQuantity: number;
   imageUrl: string | null;
+  brand?: string;
+  category?: string;
+  workflowStatus?: ProductWorkflowStatus;
+  submittedByEmail?: string | null;
+}
+
+export type ProductWorkflowStatus =
+  | 'PendingReview'
+  | 'ApprovedForDropoff'
+  | 'ReceivedPendingUpload'
+  | 'Live'
+  | 'Rejected';
+
+export interface ProductImageSuggestion {
+  name: string;
+  description: string;
+  category: string;
+  brand: string;
+  section: string;
+  confidence: number;
+  reasoning: string;
 }
 
 export interface Pagination<T> {
@@ -28,4 +49,8 @@ export interface ProductQueryParams {
   minPrice: number | null;
   maxPrice: number | null;
   sort: string;
+}
+
+export interface ProductWorkflowUpdate {
+  workflowStatus: ProductWorkflowStatus;
 }

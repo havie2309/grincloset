@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ProductService } from '../core/services/product';
-import { Product } from '../models/product';
+import { Product, ProductImageSuggestion } from '../models/product';
 
 @Component({
   selector: 'app-admin-product-form',
@@ -12,12 +12,19 @@ import { Product } from '../models/product';
   templateUrl: './admin-product-form.html',
   styleUrl: './admin-product-form.scss'
 })
+export class AdminProductForm implements OnInit, OnDestroy {
+  readonly categoryOptions = ['Uniform Essentials', 'Everyday Layers', 'Outerwear', 'Accessories', 'Bags & Shoes'];
+  readonly brandOptions = ['Campus Core', 'Study Standard', 'Hallway Co', 'After Class', 'School Supply Drive', 'Community Drop'];
 
-export class AdminProductForm implements OnInit {
   isEditMode = false;
   productId = 0;
   loading = false;
   error = '';
+  classifyLoading = false;
+  classifyError = '';
+  imagePreviewUrl = '';
+  selectedImageFile: File | null = null;
+  suggestion: ProductImageSuggestion | null = null;
 
   form;
 
@@ -29,9 +36,11 @@ export class AdminProductForm implements OnInit {
   ) {
     this.form = this.fb.group({
       name: ['', Validators.required],
+      brand: ['Community Drop', Validators.required],
+      category: ['Everyday Layers', Validators.required],
       description: ['', Validators.required],
       price: [0, [Validators.required, Validators.min(0)]],
-      stockQuantity: [0, [Validators.required, Validators.min(0)]],
+      stockQuantity: [1, [Validators.required, Validators.min(0)]],
       imageUrl: ['']
     });
   }
@@ -46,6 +55,10 @@ export class AdminProductForm implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    this.clearPreviewUrl();
+  }
+
   loadProduct(): void {
     this.loading = true;
     this.error = '';
@@ -54,6 +67,8 @@ export class AdminProductForm implements OnInit {
       next: product => {
         this.form.patchValue({
           name: product.name,
+          brand: product.brand ?? 'Community Drop',
+          category: product.category ?? 'Everyday Layers',
           description: product.description,
           price: product.price,
           stockQuantity: product.stockQuantity,
@@ -77,6 +92,8 @@ export class AdminProductForm implements OnInit {
     const product: Product = {
       id: this.productId,
       name: this.form.value.name!,
+      brand: this.form.value.brand!,
+      category: this.form.value.category!,
       description: this.form.value.description!,
       price: Number(this.form.value.price),
       stockQuantity: Number(this.form.value.stockQuantity),
@@ -86,9 +103,11 @@ export class AdminProductForm implements OnInit {
     this.loading = true;
     this.error = '';
 
-    const request = this.isEditMode
-      ? this.productService.updateProduct(this.productId, product)
-      : this.productService.createProduct(product);
+    const request = !this.isEditMode && this.selectedImageFile
+      ? this.productService.uploadAdminProduct(this.buildUploadFormData(product, this.selectedImageFile))
+      : this.isEditMode
+        ? this.productService.updateProduct(this.productId, product)
+        : this.productService.createProduct(product);
 
     request.subscribe({
       next: () => {
@@ -101,5 +120,78 @@ export class AdminProductForm implements OnInit {
         this.loading = false;
       }
     });
+  }
+
+  onImageSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+
+    if (!file) return;
+
+    input.value = '';
+    this.processSelectedFile(file);
+  }
+
+  clearSelectedImage(): void {
+    this.selectedImageFile = null;
+    this.suggestion = null;
+    this.classifyError = '';
+    this.clearPreviewUrl();
+  }
+
+  private classifySelectedImage(): void {
+    if (!this.selectedImageFile) return;
+
+    this.classifyLoading = true;
+    this.classifyError = '';
+
+    this.productService.classifyImage(this.selectedImageFile).subscribe({
+      next: suggestion => {
+        this.suggestion = suggestion;
+        this.form.patchValue({
+          name: suggestion.name,
+          brand: suggestion.brand,
+          category: suggestion.category,
+          description: suggestion.description
+        });
+        this.classifyLoading = false;
+      },
+      error: () => {
+        this.classifyError = 'Could not auto-categorize this photo. You can still fill the form manually.';
+        this.classifyLoading = false;
+      }
+    });
+  }
+
+  private buildUploadFormData(product: Product, file: File): FormData {
+    const formData = new FormData();
+    formData.append('name', product.name);
+    formData.append('brand', product.brand ?? 'Community Drop');
+    formData.append('category', product.category ?? 'Everyday Layers');
+    formData.append('description', product.description);
+    formData.append('price', String(product.price));
+    formData.append('stockQuantity', String(product.stockQuantity));
+    formData.append('image', file);
+    return formData;
+  }
+
+  private setPreviewUrl(file: File): void {
+    this.clearPreviewUrl();
+    this.imagePreviewUrl = URL.createObjectURL(file);
+  }
+
+  private processSelectedFile(file: File): void {
+    this.selectedImageFile = file;
+    this.suggestion = null;
+    this.classifyError = '';
+    this.setPreviewUrl(file);
+    this.classifySelectedImage();
+  }
+
+  private clearPreviewUrl(): void {
+    if (this.imagePreviewUrl) {
+      URL.revokeObjectURL(this.imagePreviewUrl);
+      this.imagePreviewUrl = '';
+    }
   }
 }

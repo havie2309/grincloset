@@ -6,5 +6,9 @@ public record ProductDto(
     string Description,
     decimal Price,
     int StockQuantity,
-    string? ImageUrl
+    string? ImageUrl,
+    string Brand,
+    string Category,
+    string WorkflowStatus = Skinet.Api.Models.ProductWorkflowStatus.Live,
+    string? SubmittedByEmail = null
 );

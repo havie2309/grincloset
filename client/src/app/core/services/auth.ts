@@ -94,6 +94,9 @@ logoutFromServer() {
         payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
 
       this.currentUser.set({ token, refreshToken, email, role });
+      this.refreshToken()?.subscribe({
+        error: () => this.logout()
+      });
     } catch {
       this.logout();
     }

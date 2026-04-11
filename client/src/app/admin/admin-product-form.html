@@ -4,11 +4,11 @@
       <div class="admin-header-card">
         <div>
           <span class="admin-kicker">Catalog Editor</span>
-          <h1>{{ isEditMode ? 'Edit item details.' : 'Create a new clothing item.' }}</h1>
+          <h1>{{ isEditMode ? 'Edit item details.' : 'Create a new clothing item from your phone or desktop.' }}</h1>
           <p>
             {{ isEditMode
               ? 'Update the item information and keep the donation catalog current.'
-              : 'Add a new clothing item to the donation catalog with stock and image information.' }}
+              : 'Take a photo, let the app suggest the right category, then review and publish the item into the donation catalog.' }}
           </p>
         </div>
 
@@ -28,10 +28,97 @@
       }
 
       <form [formGroup]="form" (ngSubmit)="submit()" class="editor-card">
+        @if (!isEditMode) {
+          <div class="capture-card">
+            <div class="capture-copy">
+              <span class="capture-kicker">Admin Phone Upload</span>
+              <h2>Take a photo and auto-sort the item.</h2>
+              <p>
+                Use your phone camera or gallery. The app will suggest a name, category, and placement before you save.
+              </p>
+            </div>
+
+            <div class="capture-actions">
+              <label class="secondary-action file-action">
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  (change)="onImageSelected($event)">
+                Take Photo
+              </label>
+
+              <label class="secondary-action file-action">
+                <input
+                  type="file"
+                  accept="image/*"
+                  (change)="onImageSelected($event)">
+                Upload Photo
+              </label>
+
+              @if (selectedImageFile) {
+                <button type="button" class="ghost-action" (click)="clearSelectedImage()">
+                  Remove Photo
+                </button>
+              }
+            </div>
+
+            @if (imagePreviewUrl) {
+              <div class="preview-shell">
+                <img [src]="imagePreviewUrl" alt="Selected item preview" class="preview-image">
+
+                <div class="preview-meta">
+                  @if (classifyLoading) {
+                    <p class="capture-status">Analyzing image and suggesting the best category...</p>
+                  } @else if (classifyError) {
+                    <p class="capture-status capture-status--error">{{ classifyError }}</p>
+                  } @else if (suggestion) {
+                    <div class="suggestion-card">
+                      <div class="suggestion-grid">
+                        <div>
+                          <span>Suggested Page</span>
+                          <strong>{{ suggestion.section }}</strong>
+                        </div>
+                        <div>
+                          <span>Suggested Category</span>
+                          <strong>{{ suggestion.category }}</strong>
+                        </div>
+                        <div>
+                          <span>Confidence</span>
+                          <strong>{{ (suggestion.confidence * 100).toFixed(0) }}%</strong>
+                        </div>
+                      </div>
+                      <p>{{ suggestion.reasoning }}</p>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+
         <div class="form-grid">
           <div class="form-group form-group--wide">
             <label class="form-label">Name</label>
             <input type="text" class="form-control" formControlName="name">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Brand</label>
+            <select class="form-control" formControlName="brand">
+              @for (brand of brandOptions; track brand) {
+                <option [value]="brand">{{ brand }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <select class="form-control" formControlName="category">
+              @for (category of categoryOptions; track category) {
+                <option [value]="category">{{ category }}</option>
+              }
+            </select>
           </div>
 
           <div class="form-group form-group--wide">
@@ -50,7 +137,7 @@
           </div>
         </div>
 
-        <button type="submit" class="primary-action" [disabled]="loading">
+        <button type="submit" class="primary-action" [disabled]="loading || classifyLoading">
           {{ isEditMode ? 'Update Item' : 'Create Item' }}
         </button>
       </form>
@@ -61,7 +148,7 @@
         <span class="summary-kicker">Editing</span>
         <h2>{{ isEditMode ? 'Existing item' : 'New listing' }}</h2>
         <p>
-          Use this form to manage donation catalog content, stock availability, and image references.
+          Use this form to manage donation catalog content, stock availability, and phone-friendly image capture.
         </p>
 
         <div class="summary-points">
@@ -73,6 +160,12 @@
             <span>Visibility</span>
             <strong>Admin only</strong>
           </div>
+          @if (!isEditMode) {
+            <div>
+              <span>Smart Sort</span>
+              <strong>{{ selectedImageFile ? 'Ready' : 'Waiting for photo' }}</strong>
+            </div>
+          }
         </div>
       </div>
     </aside>

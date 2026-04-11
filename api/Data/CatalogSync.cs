@@ -22,6 +22,8 @@ public static class CatalogSync
                 product.Price = seed.Price;
                 product.StockQuantity = seed.StockQuantity;
                 product.ImageUrl = seed.ImageUrl;
+                product.WorkflowStatus = ProductWorkflowStatus.Live;
+                product.SubmittedByEmail = null;
             }
             else
             {
@@ -34,18 +36,11 @@ public static class CatalogSync
                     Description = seed.Description,
                     Price = seed.Price,
                     StockQuantity = seed.StockQuantity,
-                    ImageUrl = seed.ImageUrl
+                    ImageUrl = seed.ImageUrl,
+                    WorkflowStatus = ProductWorkflowStatus.Live,
+                    SubmittedByEmail = null
                 });
             }
-        }
-
-        var extras = await db.Products
-            .Where(product => !validIds.Contains(product.Id))
-            .ToListAsync();
-
-        if (extras.Count > 0)
-        {
-            db.Products.RemoveRange(extras);
         }
 
         await db.SaveChangesAsync();

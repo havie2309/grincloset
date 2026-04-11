@@ -243,11 +243,15 @@
 .category-link,
 .admin-link,
 .logout-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 0;
   background: transparent;
   color: #7c5454;
   font-size: 0.78rem;
   font-weight: 800;
+  line-height: 1;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   min-height: 36px;

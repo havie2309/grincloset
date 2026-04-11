@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Product, Pagination, ProductFilters, ProductQueryParams } from '../../models/product';
+import { Product, Pagination, ProductFilters, ProductImageSuggestion, ProductQueryParams, ProductWorkflowStatus } from '../../models/product';
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
@@ -35,6 +35,24 @@ export class ProductService {
 
   createProduct(product: Product): Observable<Product> {
     return this.http.post<Product>(this.baseUrl, product);
+  }
+
+  uploadAdminProduct(formData: FormData): Observable<Product> {
+    return this.http.post<Product>(`${this.baseUrl}/admin-upload`, formData);
+  }
+
+  classifyImage(file: File): Observable<ProductImageSuggestion> {
+    const formData = new FormData();
+    formData.append('image', file);
+    return this.http.post<ProductImageSuggestion>(`${this.baseUrl}/classify-image`, formData);
+  }
+
+  getAdminSubmissions(): Observable<Product[]> {
+    return this.http.get<Product[]>(`${this.baseUrl}/admin/submissions`);
+  }
+
+  updateWorkflowStatus(id: number, workflowStatus: ProductWorkflowStatus): Observable<Product> {
+    return this.http.patch<Product>(`${this.baseUrl}/admin/${id}/status`, { workflowStatus });
   }
 
   updateProduct(id: number, product: Product): Observable<Product> {

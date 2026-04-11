@@ -14,20 +14,3 @@ public record ChatAiResponse(
     [property: JsonPropertyName("tone")]        string Tone,
     [property: JsonPropertyName("suggestions")] List<ChatSuggestion> Suggestions
 );
-
-// Gemini response shape
-public record GeminiPart(
-    [property: JsonPropertyName("text")] string Text
-);
-
-public record GeminiContent(
-    [property: JsonPropertyName("parts")] List<GeminiPart> Parts
-);
-
-public record GeminiCandidate(
-    [property: JsonPropertyName("content")] GeminiContent Content
-);
-
-public record GeminiResponse(
-    [property: JsonPropertyName("candidates")] List<GeminiCandidate> Candidates
-);

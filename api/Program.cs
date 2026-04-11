@@ -101,6 +101,7 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(
     ConnectionMultiplexer.Connect(redisConfig));
 builder.Services.AddScoped<BasketRepository>();
 builder.Services.AddScoped<ProductCacheService>();
+builder.Services.AddScoped<ProductImageSuggestionService>();
 
 // JWT Auth
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
@@ -164,7 +165,7 @@ app.Use(async (context, next) =>
     context.Response.Headers["X-Frame-Options"] = "DENY";
     context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
     context.Response.Headers["X-XSS-Protection"] = "0";
-    context.Response.Headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()";
+    context.Response.Headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=(self)";
     context.Response.Headers["Cross-Origin-Opener-Policy"] = "same-origin";
 
     await next();
@@ -185,6 +186,7 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseCors("CorsPolicy");
+app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

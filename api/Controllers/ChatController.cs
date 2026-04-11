@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Net.Http.Headers;
 using System.Text.Json;
 using Skinet.Api.Data;
 using Skinet.Api.DTOs;
@@ -33,7 +34,7 @@ public class ChatController : ControllerBase
         if (string.IsNullOrWhiteSpace(request.Message))
             return BadRequest("Message is required.");
 
-        var apiKey = _config["Gemini:ApiKey"];
+        var apiKey = _config["OpenAI:ApiKey"];
         if (string.IsNullOrEmpty(apiKey))
             return StatusCode(503, new { message = "AI assistant is not configured yet." });
 
@@ -75,36 +76,84 @@ public class ChatController : ControllerBase
         try
         {
             var client = _httpFactory.CreateClient();
-            var url = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={apiKey}";
-
-            var body = new
+            var model = _config["OpenAI:ChatModel"] ?? "gpt-5.4-mini";
+            using var aiRequest = new HttpRequestMessage(HttpMethod.Post, "https://api.openai.com/v1/responses");
+            aiRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+            aiRequest.Content = JsonContent.Create(new
             {
-                contents = new[]
+                model,
+                temperature = 0.75,
+                max_output_tokens = 600,
+                input = new[]
                 {
                     new
                     {
-                        parts = new[] { new { text = prompt } }
+                        role = "user",
+                        content = prompt
                     }
                 },
-                generationConfig = new
+                text = new
                 {
-                    temperature = 0.75,
-                    maxOutputTokens = 600,
-                    responseMimeType = "application/json"
+                    format = new
+                    {
+                        type = "json_schema",
+                        name = "closet_chat_response",
+                        strict = true,
+                        schema = new
+                        {
+                            type = "object",
+                            additionalProperties = false,
+                            required = new[] { "message", "tone", "suggestions" },
+                            properties = new
+                            {
+                                message = new { type = "string" },
+                                tone = new
+                                {
+                                    type = "string",
+                                    @enum = new[]
+                                    {
+                                        "romantic",
+                                        "apology",
+                                        "celebration",
+                                        "sympathy",
+                                        "friendship",
+                                        "gratitude",
+                                        "birthday"
+                                    }
+                                },
+                                suggestions = new
+                                {
+                                    type = "array",
+                                    items = new
+                                    {
+                                        type = "object",
+                                        additionalProperties = false,
+                                        required = new[] { "productId", "reason" },
+                                        properties = new
+                                        {
+                                            productId = new { type = "integer" },
+                                            reason = new { type = "string" }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
-            };
+            });
 
-            var response = await client.PostAsJsonAsync(url, body);
+            using var response = await client.SendAsync(aiRequest);
 
             if (!response.IsSuccessStatusCode)
             {
                 var err = await response.Content.ReadAsStringAsync();
-                _logger.LogError("Gemini error: {Error}", err);
+                _logger.LogError("OpenAI error: {Error}", err);
                 return StatusCode(502, new { message = "AI service temporarily unavailable." });
             }
 
-            var geminiResult = await response.Content.ReadFromJsonAsync<GeminiResponse>();
-            var content = geminiResult?.Candidates.FirstOrDefault()?.Content.Parts.FirstOrDefault()?.Text;
+            var responseJson = await response.Content.ReadAsStringAsync();
+            using var document = JsonDocument.Parse(responseJson);
+            var content = ExtractOpenAiText(document.RootElement);
 
             if (string.IsNullOrEmpty(content))
                 return StatusCode(502, new { message = "No response from AI." });
@@ -118,7 +167,17 @@ public class ChatController : ControllerBase
             var productIds = aiResponse.Suggestions.Select(s => s.ProductId).ToList();
             var suggestedProducts = await _context.Products
                 .Where(p => productIds.Contains(p.Id))
-                .Select(p => new ProductDto(p.Id, p.Name, p.Description, p.Price, p.StockQuantity, p.ImageUrl))
+                .Select(p => new ProductDto(
+                    p.Id,
+                    p.Name,
+                    p.Description,
+                    p.Price,
+                    p.StockQuantity,
+                    p.ImageUrl,
+                    p.Brand,
+                    p.Category,
+                    p.WorkflowStatus,
+                    p.SubmittedByEmail))
                 .ToListAsync();
 
             return Ok(new
@@ -138,5 +197,43 @@ public class ChatController : ControllerBase
             _logger.LogError(ex, "Chat error");
             return StatusCode(500, new { message = "Something went wrong. Please try again." });
         }
+    }
+
+    private static string? ExtractOpenAiText(JsonElement root)
+    {
+        if (root.TryGetProperty("output_text", out var outputText))
+        {
+            if (outputText.ValueKind == JsonValueKind.String)
+                return outputText.GetString();
+
+            if (outputText.ValueKind == JsonValueKind.Array)
+            {
+                var joined = string.Join("",
+                    outputText.EnumerateArray()
+                        .Where(part => part.ValueKind == JsonValueKind.String)
+                        .Select(part => part.GetString())
+                        .Where(part => !string.IsNullOrWhiteSpace(part)));
+
+                if (!string.IsNullOrWhiteSpace(joined))
+                    return joined;
+            }
+        }
+
+        if (!root.TryGetProperty("output", out var output) || output.ValueKind != JsonValueKind.Array)
+            return null;
+
+        foreach (var item in output.EnumerateArray())
+        {
+            if (!item.TryGetProperty("content", out var contentArray) || contentArray.ValueKind != JsonValueKind.Array)
+                continue;
+
+            foreach (var content in contentArray.EnumerateArray())
+            {
+                if (content.TryGetProperty("text", out var text) && text.ValueKind == JsonValueKind.String)
+                    return text.GetString();
+            }
+        }
+
+        return null;
     }
 }

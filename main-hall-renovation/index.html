@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimalist E-Commerce</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="top-header">
+        <div class="header-left">
+            <button class="icon-btn" aria-label="Menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+        </div>
+        <div class="header-center">
+            <nav class="nav-links primary-links">
+                <a href="#" class="active">NEW</a>
+                <a href="#">MENS</a>
+                <a href="#">WOMENS</a>
+            </nav>
+            <nav class="nav-links secondary-links">
+                <a href="#">SLIDES</a>
+                <a href="#">ACCESSORIES</a>
+                <a href="upload.html" style="color: #000; border-bottom: 1px solid #000; padding-bottom: 2px;">UPLOAD</a>
+            </nav>
+        </div>
+        <div class="header-right">
+            <button class="icon-btn" aria-label="Bag">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="product-grid" id="productGrid">
+        <!-- Products will be dynamically injected here to match the design -->
+    </main>
+
+    <!-- Modal -->
+    <div id="reservationModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2 style="font-size: 16px; margin-bottom: 20px; text-align: center;">RESERVE ITEM</h2>
+            
+            <form id="reservationForm">
+                <input type="hidden" id="reserveItemId" name="item_id">
+                <div class="form-group">
+                    <label for="reserveUserEmail">Your Email</label>
+                    <input type="email" id="reserveUserEmail" name="user_email" required placeholder="name@example.com">
+                </div>
+                <div id="reserveStatusMessage" class="status-message" style="margin-top: 10px;"></div>
+                <button type="submit" class="submit-btn" id="reserveSubmitBtn" style="width: 100%; margin-top: 20px;">CONFIRM RESERVATION</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

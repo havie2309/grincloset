@@ -20,4 +20,8 @@ public class Product
     
     public string Category { get; set; } = string.Empty;
 
+    public string WorkflowStatus { get; set; } = ProductWorkflowStatus.Live;
+
+    public string? SubmittedByEmail { get; set; }
+
 }

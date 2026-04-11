@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="top-header">
+        <div class="header-left">
+            <a href="index.html" class="icon-btn" aria-label="Back">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            </a>
+        </div>
+        <div class="header-center">
+            <nav class="nav-links primary-links">
+                <a href="#" style="font-weight: bold; color: #000;">ADMIN PORTAL</a>
+                <a href="admin_upload.html">UPLOAD DIRECT (ADMIN)</a>
+            </nav>
+        </div>
+        <div class="header-right"></div>
+    </header>
+
+    <main class="admin-container">
+        <h1 class="upload-title">PENDING APPROVALS</h1>
+        <div class="admin-table">
+            <div class="admin-table-header">
+                <div class="col">IMAGE</div>
+                <div class="col">DETAILS</div>
+                <div class="col">ACTION</div>
+            </div>
+            <div id="adminTableBody" class="admin-table-body">
+                <!-- Items will be dynamically rendered here -->
+            </div>
+        </div>
+    </main>
+
+    <script src="admin.js"></script>
+</body>
+</html>

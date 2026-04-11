@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Upload - Fast Track</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="top-header">
+        <div class="header-left">
+            <a href="admin.html" class="icon-btn" aria-label="Back">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            </a>
+        </div>
+        <div class="header-center">
+            <nav class="nav-links primary-links">
+                <a href="admin.html" style="font-weight: bold; color: #000;">BACK TO ADMIN PORTAL</a>
+            </nav>
+        </div>
+        <div class="header-right"></div>
+    </header>
+
+    <main class="upload-container">
+        <h1 class="upload-title">ADMIN UPLOAD <span style="font-size: 12px; color: #666; display: block; margin-top: 5px;">(Bypasses Approval Queue)</span></h1>
+        
+        <form id="uploadForm" class="upload-form">
+            <div class="form-group">
+                <label for="itemName">Item Name</label>
+                <input type="text" id="itemName" name="name" required placeholder="e.g. Yeezy Gap Hoodie">
+            </div>
+            
+            <div class="form-group">
+                <label for="itemCategory">Category</label>
+                <select id="itemCategory" name="category" required>
+                    <option value="" disabled selected>Select a category</option>
+                    <option value="None">None</option>
+                    <option value="Tops">Tops (T-Shirts, Shirts, Blouses)</option>
+                    <option value="Bottoms">Bottoms (Pants, Jeans, Shorts, Skirts)</option>
+                    <option value="Outerwear">Outerwear (Jackets, Coats, Hoodies)</option>
+                    <option value="Dresses & Skirts">Dresses &amp; Skirts</option>
+                    <option value="Shoes & Footwear">Shoes &amp; Footwear</option>
+                    <option value="Accessories">Accessories (Hats, Scarves, Bags, Belts)</option>
+                    <option value="Activewear">Activewear &amp; Sportswear</option>
+                    <option value="Formalwear">Formalwear &amp; Business Attire</option>
+                    <option value="Sleepwear">Sleepwear &amp; Loungewear</option>
+                    <option value="Underwear & Socks">Underwear &amp; Socks</option>
+                    <option value="Kids Clothing">Kids Clothing</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="itemDescription">Description (Optional)</label>
+                <textarea id="itemDescription" name="description" rows="3" placeholder="Add some details..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="itemSize">Size</label>
+                <select id="itemSize" name="size" required>
+                    <option value="" disabled selected>Select a size</option>
+                    <option value="XS">XS</option>
+                    <option value="S">S</option>
+                    <option value="M">M</option>
+                    <option value="L">L</option>
+                    <option value="XL">XL</option>
+                    <option value="XXL">XXL</option>
+                    <option value="One Size">One Size</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <div class="drop-zone" id="dropZone">
+                    <span class="drop-zone__prompt">Drag & Drop Image Here or Click to Browse</span>
+                    <input type="file" name="image" id="fileInput" class="drop-zone__input" accept="image/*" required>
+                    <div id="imagePreview" class="image-preview"></div>
+                </div>
+            </div>
+
+            <div id="statusMessage" class="status-message"></div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">UPLOAD DIRECTLY TO STORE</button>
+        </form>
+    </main>
+
+    <script src="admin_upload.js"></script>
+</body>
+</html>
