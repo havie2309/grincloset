@@ -17,7 +17,7 @@ public static class CatalogSync
             {
                 product.Name = seed.Name;
                 product.Brand = seed.Brand;
-                product.Category = seed.Category;
+                product.Category = ProductCategories.Normalize(seed.Category);
                 product.Description = seed.Description;
                 product.Price = seed.Price;
                 product.StockQuantity = seed.StockQuantity;
@@ -32,7 +32,7 @@ public static class CatalogSync
                     Id = seed.Id,
                     Name = seed.Name,
                     Brand = seed.Brand,
-                    Category = seed.Category,
+                    Category = ProductCategories.Normalize(seed.Category),
                     Description = seed.Description,
                     Price = seed.Price,
                     StockQuantity = seed.StockQuantity,

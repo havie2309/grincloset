@@ -21,7 +21,7 @@ export class FloristChat {
   messages: ChatMessage[] = [
     {
       role: 'assistant',
-      text: "Hi! I'm your donation guide. Tell me what type of item you need, the size if it matters, and who it is for, and I'll help you narrow it down."
+      text: "Hi! I can help with donations, getting items, walk-ins, reservations, and pickup timing. Ask me something like 'Can I donate books?' or 'What happens if I miss pickup?'"
     }
   ];
 
@@ -81,7 +81,7 @@ export class FloristChat {
       apology: 'Make It Right',
       celebration: 'Celebration',
       sympathy: 'Comfort',
-      friendship: 'Weekend',
+      friendship: 'Help Desk',
       gratitude: 'Thank You',
       birthday: 'Birthday'
     };

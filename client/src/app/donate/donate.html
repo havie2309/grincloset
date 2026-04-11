@@ -1,0 +1,107 @@
+<div class="donate-page">
+  <div class="donate-shell">
+    <section class="donate-main">
+      <div class="donate-header-card">
+        <span class="donate-kicker">Donate items</span>
+        <h1>Schedule a drop-off at Renfrow</h1>
+        <p>
+          Choose a time window to bring clean, good-condition donations. Add a note if you want the team to know anything
+          ahead of your visit.
+        </p>
+      </div>
+
+      <div class="donate-note-callout" role="note">
+        <strong>Before you come</strong>
+        <p>
+          Items should be clean and in usable condition (about 60% new or better). We accept clothes, small appliances,
+          school supplies, books, and similar goods suitable for the community closet.
+        </p>
+      </div>
+
+      @if (successMessage) {
+        <div class="donate-success" role="status">
+          {{ successMessage }}
+        </div>
+      }
+
+      <div class="donate-form-card">
+        @if (loadingSlots) {
+          <p class="donate-muted">Loading available times…</p>
+        } @else {
+          <label class="form-label" for="donate-name">Your name</label>
+          <input
+            id="donate-name"
+            type="text"
+            class="donate-input"
+            [(ngModel)]="name"
+            name="donorName"
+            autocomplete="name"
+            maxlength="120"
+            placeholder="e.g. Jordan Lee" />
+
+          <label class="form-label" for="donate-email">Email</label>
+          <input
+            id="donate-email"
+            type="email"
+            class="donate-input"
+            [(ngModel)]="email"
+            name="donorEmail"
+            autocomplete="email"
+            maxlength="256"
+            placeholder="you&#64;grinnell.edu" />
+
+          <fieldset class="donate-slots">
+            <legend class="form-label">Pick a time slot</legend>
+            @for (slot of timeSlots(); track slot) {
+              <label class="slot-option">
+                <input type="radio" name="timeSlot" [(ngModel)]="timeSlot" [value]="slot" />
+                <span>{{ slot }}</span>
+              </label>
+            }
+          </fieldset>
+
+          <label class="form-label" for="donate-note">Note for the team (optional)</label>
+          <textarea
+            id="donate-note"
+            class="donate-textarea"
+            [(ngModel)]="note"
+            name="donorNote"
+            rows="4"
+            maxlength="2000"
+            placeholder="e.g. I have two bags of winter coats, or I may be a few minutes late."></textarea>
+
+          @if (error) {
+            <div class="donate-error">
+              {{ error }}
+            </div>
+          }
+
+          <button type="button" class="donate-submit" [disabled]="submitting" (click)="submit()">
+            {{ submitting ? 'Saving…' : 'Confirm drop-off time' }}
+          </button>
+        }
+      </div>
+    </section>
+
+    <aside class="donate-aside">
+      <div class="aside-card">
+        <span class="aside-kicker">Renfrow</span>
+        <h2>Drop-off location</h2>
+        <p>
+          Bring your donations during the window you selected. If your plans change, you can submit a new time or contact
+          the Grin Closet team.
+        </p>
+        <div class="aside-points">
+          <div>
+            <span>Tip</span>
+            <strong>Arrive within your chosen window so staff can help you.</strong>
+          </div>
+          <div>
+            <span>Account</span>
+            <strong>Logging in pre-fills your email; you can still donate without an account.</strong>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>

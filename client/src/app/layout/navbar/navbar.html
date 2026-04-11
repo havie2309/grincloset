@@ -1,23 +1,16 @@
 <nav class="site-nav">
   <div class="site-nav__inner">
-    <div class="utility-row">
-      <div class="utility-icons" aria-hidden="true">
-        <span>fb</span>
-        <span>ig</span>
-        <span>yt</span>
-      </div>
-      <div class="utility-meta">
-        <span>USD $</span>
-        <span>English</span>
-      </div>
-    </div>
 
     <div class="main-row">
       <a class="brand-mark" routerLink="/shop">
-        <div class="brand-badge" aria-hidden="true">SC</div>
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="white" width="22" height="22">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+          </svg>
+        </div>
         <div class="brand-copy">
-          <strong>Squirrel Closet</strong>
-          <span>Bold red style for every day</span>
+          <strong>Grin Closet</strong>
+          <span>Grinnell College</span>
         </div>
       </a>
 
@@ -26,7 +19,7 @@
           #searchInput
           type="text"
           class="search-input"
-          placeholder="Enter your product name..."
+          placeholder="Search items, brands, categories..."
           (keydown.enter)="runSearch(searchInput.value)" />
         <button type="button" class="search-btn" (click)="runSearch(searchInput.value)">
           Search
@@ -36,27 +29,49 @@
       <div class="action-row">
         @if (authService.currentUser()) {
           <a routerLink="/profile" class="action-chip">
-            <span class="action-chip__icon">A</span>
+            <span class="action-chip__icon">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+            </span>
             <span>Account</span>
           </a>
           <a routerLink="/orders" class="action-chip">
-            <span class="action-chip__icon">O</span>
+            <span class="action-chip__icon">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+            </span>
             <span>Orders</span>
           </a>
+          <a routerLink="/donate" class="action-chip action-chip--donate">
+            <span class="action-chip__icon">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </span>
+            <span>Donate</span>
+          </a>
         } @else {
+          <a routerLink="/donate" class="action-chip action-chip--donate">
+            <span class="action-chip__icon">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </span>
+            <span>Donate</span>
+          </a>
           <a routerLink="/login" class="action-chip">
-            <span class="action-chip__icon">L</span>
+            <span class="action-chip__icon">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M11 7L9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z"/></svg>
+            </span>
             <span>Login</span>
           </a>
           <a routerLink="/register" class="action-chip action-chip--solid">
-            <span class="action-chip__icon">R</span>
+            <span class="action-chip__icon">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            </span>
             <span>Register</span>
           </a>
         }
 
         <a routerLink="/basket" class="action-chip action-chip--basket">
-          <span class="action-chip__icon">B</span>
-          <span>Basket</span>
+          <span class="action-chip__icon">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M17.21 9l-4.38-6.56a1 1 0 0 0-1.66 0L6.79 9H2l2 12h16l2-12h-4.79zM12 4.8L14.8 9H9.2L12 4.8zM13 17h-2v-4h2v4zm0-6h-2V9h2v2z"/></svg>
+          </span>
+          <span>Request list</span>
           @if (basketService.itemCount() > 0) {
             <span class="basket-count">{{ basketService.itemCount() }}</span>
           }
@@ -66,6 +81,13 @@
 
     <div class="category-row">
       <div class="category-links">
+        <a
+          routerLink="/shop"
+          class="category-link"
+          [class.category-link--active]="isHomeActive()">
+          All items
+        </a>
+
         @for (shortcut of navShortcuts; track shortcut.label) {
           <button
             type="button"
@@ -87,5 +109,6 @@
         }
       </div>
     </div>
+
   </div>
 </nav>

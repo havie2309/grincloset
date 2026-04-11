@@ -19,11 +19,10 @@ interface NavShortcut {
 export class Navbar {
   readonly navShortcuts: NavShortcut[] = [
     { label: 'Clothes', category: 'Clothes' },
-    { label: 'Jewlery', category: 'Jewlery' },
-    { label: 'Kitchen Stuff', category: 'Kitchen Stuff' },
-    { label: 'Application', category: 'Application' },
+    { label: 'Bags', category: 'Bags' },
     { label: 'School', category: 'School' },
-    { label: 'Other', category: 'Other' }
+    { label: 'Kitchen Stuff', category: 'Kitchen Stuff' },
+    { label: 'Appliance', category: 'Appliances' }
   ];
 
   constructor(
@@ -59,7 +58,22 @@ export class Navbar {
     return shortcut.category === this.activeCategory;
   }
 
+  isHomeActive(): boolean {
+    const currentSegments = this.router.parseUrl(this.router.url).root.children['primary']?.segments ?? [];
+    const isShopRoot = currentSegments.length === 1 && currentSegments[0].path === 'shop';
+
+    return isShopRoot && !this.activeCategory && !this.activeSearch && !this.activeSort;
+  }
+
   private get activeCategory(): string | null {
     return this.router.parseUrl(this.router.url).queryParams['category'] ?? null;
+  }
+
+  private get activeSearch(): string | null {
+    return this.router.parseUrl(this.router.url).queryParams['search'] ?? null;
+  }
+
+  private get activeSort(): string | null {
+    return this.router.parseUrl(this.router.url).queryParams['sort'] ?? null;
   }
 }

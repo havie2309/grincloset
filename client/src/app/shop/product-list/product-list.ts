@@ -13,7 +13,7 @@ import { ProductCard } from '../product-card/product-card';
   styleUrl: './product-list.scss'
 })
 export class ProductList implements OnInit {
-  readonly CATEGORIES = ['Clothes', 'Jewlery', 'Kitchen Stuff', 'Application', 'School', 'Other'];
+  readonly CATEGORIES = ['Clothes', 'Bags', 'School', 'Kitchen Stuff', 'Appliances'];
 
   products: Product[] = [];
   totalCount = 0;
@@ -55,6 +55,23 @@ export class ProductList implements OnInit {
 
   get resultsCountText(): string {
     return `${this.totalCount} item${this.totalCount !== 1 ? 's' : ''}`;
+  }
+
+  get categoriesCount(): number {
+    return this.CATEGORIES.length;
+  }
+
+  get activeCategoryLabel(): string {
+    return this.queryParams.category || 'All items';
+  }
+
+  get hasActiveFilters(): boolean {
+    return Boolean(
+      this.queryParams.search ||
+      this.queryParams.category ||
+      this.queryParams.sort ||
+      this.queryParams.pageIndex > 1
+    );
   }
 
   loadProducts() {

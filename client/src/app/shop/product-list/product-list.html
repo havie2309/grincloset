@@ -1,52 +1,157 @@
 <div class="shop-page">
-  <div class="shop-header">
+
+  <!-- HERO SHELL -->
+  <section class="home-shell">
+    <div class="home-layout">
+
+      <!-- Feature card — stats merged in -->
+      <article class="home-card home-card--feature">
+        <div class="feature-top">
+          <div class="feature-text">
+            <p class="shop-kicker">Community Catalog</p>
+            <h1>Find what you need, stress-free.</h1>
+            <p class="shop-copy">
+              Browse donated essentials — clothes, bags, school supplies, kitchen gear, and appliances.
+              All free for Grinnell students.
+            </p>
+          </div>
+
+          <div class="feature-stats">
+            <div class="feature-stat">
+              <span class="feature-stat__label">Available now</span>
+              <strong class="feature-stat__num">{{ resultsCountText }}</strong>
+            </div>
+            <div class="feature-stat">
+              <span class="feature-stat__label">Categories</span>
+              <strong class="feature-stat__num">{{ categoriesCount }}</strong>
+            </div>
+            <div class="feature-stat">
+              <span class="feature-stat__label">Viewing</span>
+              <strong class="feature-stat__num">{{ activeCategoryLabel }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button type="button" class="hero-action hero-action--primary" (click)="clearFilters()">
+            Browse all items
+          </button>
+          <button type="button" class="hero-action hero-action--secondary" (click)="onCategoryChange('School')">
+            Explore school picks
+          </button>
+        </div>
+
+        <div class="hero-tags" aria-label="Homepage highlights">
+          <span>Easy filters</span>
+          <span>Save &amp; reserve</span>
+          <span>Walk-in friendly</span>
+          <span>Free for students</span>
+        </div>
+      </article>
+
+      <!-- Guide card — standalone red-tinted -->
+      <article class="home-card home-card--guide">
+        <p class="section-kicker">Guide to Donate</p>
+        <h2>Quick answers before you bring something in</h2>
+        <p class="guide-copy">
+          Keep it easy: donations should be clean, in good shape, and around 60% new or better
+          before staff reviews them.
+        </p>
+
+        <div class="guide-points">
+          <div class="guide-point">
+            <strong>Good donation types</strong>
+            <span>Clothes, bags, school supplies, small appliances, and kitchen items are all welcome.</span>
+          </div>
+          <div class="guide-point">
+            <strong>Getting items</strong>
+            <span>Walk in and browse, or reserve in the app and come pick it up.</span>
+          </div>
+          <div class="guide-point">
+            <strong>4-day pickup rule</strong>
+            <span>Reserved items not picked up in 4 days go back to the public.</span>
+          </div>
+        </div>
+
+        <div class="guide-samples" aria-label="Example questions">
+          <span>"Can I donate a backpack?"</span>
+          <span>"Can I just walk in today?"</span>
+          <span>"What happens if I miss pickup?"</span>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- CATEGORY SHORTCUTS -->
+  <div class="cat-grid">
+    @for (cat of CATEGORIES; track cat) {
+      <button
+        type="button"
+        class="cat-card"
+        [class.cat-card--active]="queryParams.category === cat"
+        (click)="onCategoryChange(cat)">
+        <div class="cat-card__name">{{ cat }}</div>
+      </button>
+    }
+  </div>
+
+  <!-- CONTROLS -->
+  <section class="controls-card">
+    <div class="controls-grid">
+      <label class="control control--search">
+        <span>Search</span>
+        <div class="search-bar">
+          <input
+            type="text"
+            placeholder="Search items, brands, categories..."
+            [value]="queryParams.search"
+            (input)="onSearch($any($event.target).value)"
+            (keydown.enter)="runSearch()" />
+          <button type="button" (click)="runSearch()">Search</button>
+        </div>
+      </label>
+
+      <label class="control">
+        <span>Category</span>
+        <select class="form-select" (change)="onCategoryChange($any($event.target).value)">
+          <option value="">All categories</option>
+          @for (cat of CATEGORIES; track cat) {
+            <option [value]="cat" [selected]="queryParams.category === cat">{{ cat }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="control">
+        <span>Sort</span>
+        <select class="form-select" (change)="onSort($any($event.target).value)">
+          <option value="">Featured</option>
+          <option value="name" [selected]="queryParams.sort === 'name'">Name A–Z</option>
+        </select>
+      </label>
+
+      <button type="button" class="clear-button" (click)="clearFilters()">Clear</button>
+    </div>
+  </section>
+
+  <!-- CATALOG HEAD -->
+  <div class="catalog-head">
     <div>
-      <p class="shop-kicker">Community Catalog</p>
-      <h1>Browse items</h1>
-      <p class="shop-copy">Search the catalog or filter by category to find what you need.</p>
+      <p class="section-kicker">Catalog</p>
+      <h2>{{ activeCategoryLabel }}</h2>
     </div>
-
-    <div class="summary-card">
-      <strong>{{ resultsCountText }}</strong>
-      <span>Available right now</span>
+    <div class="catalog-pills">
+      <span class="catalog-pill">{{ resultsCountText }}</span>
+      @if (queryParams.sort === 'name') {
+        <span class="catalog-pill">Sorted A–Z</span>
+      }
+      @if (hasActiveFilters) {
+        <span class="catalog-pill">Filters active</span>
+      }
     </div>
   </div>
 
-  <div class="controls-card">
-    <label class="control control--search">
-      <span>Search</span>
-      <div class="search-bar">
-        <input
-          type="text"
-          placeholder="Search items"
-          [value]="queryParams.search"
-          (input)="onSearch($any($event.target).value)"
-          (keydown.enter)="runSearch()" />
-        <button type="button" (click)="runSearch()">Search</button>
-      </div>
-    </label>
-
-    <label class="control">
-      <span>Category</span>
-      <select class="form-select" (change)="onCategoryChange($any($event.target).value)">
-        <option value="">All categories</option>
-        @for (cat of CATEGORIES; track cat) {
-          <option [value]="cat" [selected]="queryParams.category === cat">{{ cat }}</option>
-        }
-      </select>
-    </label>
-
-    <label class="control">
-      <span>Sort</span>
-      <select class="form-select" (change)="onSort($any($event.target).value)">
-        <option value="">Featured</option>
-        <option value="name" [selected]="queryParams.sort === 'name'">Name A-Z</option>
-      </select>
-    </label>
-
-    <button type="button" class="clear-button" (click)="clearFilters()">Clear</button>
-  </div>
-
+  <!-- PRODUCT GRID -->
   <div class="product-grid">
     @if (loading) {
       @for (s of skeletons; track $index) {
@@ -65,7 +170,6 @@
       @for (p of products; track p.id) {
         <app-product-card [product]="p"></app-product-card>
       }
-
       @if (products.length === 0) {
         <div class="empty-state">
           <p>No items found.</p>
@@ -75,6 +179,7 @@
     }
   </div>
 
+  <!-- PAGINATION -->
   <div class="pagination">
     <button
       class="page-btn"
@@ -90,4 +195,5 @@
       Next
     </button>
   </div>
+
 </div>

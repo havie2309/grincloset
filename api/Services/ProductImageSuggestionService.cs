@@ -15,6 +15,9 @@ public class ProductImageSuggestionService
         "Study Standard",
         "Hallway Co",
         "After Class",
+        "Step Up",
+        "Home Basics",
+        "Bright Start",
         "School Supply Drive",
         "Community Drop"
     ];
@@ -172,8 +175,8 @@ public class ProductImageSuggestionService
         {
           "name": "short item name, 2-5 words",
           "description": "one warm sentence for a donation catalog",
-          "category": "one of: Clothes, Jewlery, Kitchen Stuff, Application, School, Other",
-          "brand": "one of: Campus Core, Study Standard, Hallway Co, After Class, School Supply Drive, Community Drop",
+          "category": "one of: Clothes, Bags, School, Kitchen Stuff, Appliances, Jewlery, Other",
+          "brand": "one of: Campus Core, Study Standard, Hallway Co, After Class, Step Up, Home Basics, Bright Start, School Supply Drive, Community Drop",
           "section": "one of: Women, Men, Jewelry, Other",
           "confidence": 0.0,
           "reasoning": "short explanation of what you saw"
@@ -181,11 +184,12 @@ public class ProductImageSuggestionService
 
         Sorting rules:
         - Shirts, pants, dresses, skirts, hoodies, jackets, coats, shoes, socks, and other wearable items => Clothes
+        - Backpacks, lunch totes, reusable totes, drawstring bags, and other carry bags => Bags
+        - Notebooks, folders, binders, pencils, calculators, and classroom supplies => School
         - Scarves, ties, beanies, glasses, jewelry, watches, and small personal accessories => Jewlery and section Jewelry
         - Pots, pans, bowls, cups, plates, utensils, blenders, toasters, and cookware => Kitchen Stuff
-        - Lamps, fans, printers, chargers, phones, tablets, laptops, and small appliances or electronics => Application
-        - Backpacks, notebooks, folders, binders, pencils, calculators, and classroom supplies => School
-        - Use Other for bags, totes, mixed utility items, or anything that does not fit the other categories
+        - Lamps, fans, printers, chargers, phones, tablets, laptops, power strips, alarm clocks, and small appliances or electronics => Appliances
+        - Use Other for mixed utility items or anything that does not fit the other categories
         - T-shirts, polos, button-up shirts, henleys, and similar tops shown on a male-presenting model should go to section Men, not Other
         - Dresses, skirts, blouses, and women-focused uniform pieces shown on a female-presenting model should go to section Women
         - Pick the closest option when the image is ambiguous and lower the confidence
@@ -277,12 +281,14 @@ public class ProductImageSuggestionService
         var lower = cleaned.ToLowerInvariant();
         var (category, section, brand, name) = lower switch
         {
+            var text when ContainsAny(text, "backpack", "bag", "tote", "drawstring", "duffel", "lunch bag")
+                => (ProductCategories.Bags, "Other", "School Supply Drive", TitleCaseOrDefault(cleaned, "Bag")),
             var text when ContainsAny(text, "book", "textbook", "novel", "notebook", "magazine", "comic", "pen", "pencil", "ruler", "scissors", "glue", "stapler", "backpack", "folder", "binder", "calculator")
                 => (ProductCategories.School, "Other", "School Supply Drive", TitleCaseOrDefault(cleaned, "School Item")),
             var text when ContainsAny(text, "pot", "pan", "plate", "cup", "mug", "bowl", "fork", "spoon", "knife", "kitchen", "blender", "toaster", "microwave", "dish")
                 => (ProductCategories.KitchenStuff, "Other", "Community Drop", TitleCaseOrDefault(cleaned, "Kitchen Item")),
-            var text when ContainsAny(text, "lamp", "fan", "printer", "monitor", "screen", "tablet", "laptop", "phone", "charger", "speaker", "headphone", "appliance")
-                => (ProductCategories.Application, "Other", "Community Drop", TitleCaseOrDefault(cleaned, "Utility Item")),
+            var text when ContainsAny(text, "lamp", "fan", "printer", "monitor", "screen", "tablet", "laptop", "phone", "charger", "speaker", "headphone", "appliance", "power strip", "clock")
+                => (ProductCategories.Appliances, "Other", "Bright Start", TitleCaseOrDefault(cleaned, "Appliance")),
             var text when ContainsAny(text, "scarf", "beanie", "tie", "glasses", "jewel", "bracelet", "ring", "necklace", "watch", "earring")
                 => (ProductCategories.Jewlery, "Other", "Campus Core", TitleCaseOrDefault(cleaned, "Accessory Item")),
             var text when ContainsAny(text, "jacket", "coat", "hoodie", "vest", "shirt", "tee", "dress", "skirt", "pants", "shorts", "shoe", "sneaker", "boot", "sock", "cardigan", "sweater", "polo")
@@ -321,9 +327,10 @@ public class ProductImageSuggestionService
     private static string BuildDescription(string name, string category) => category switch
     {
         ProductCategories.Clothes       => $"A donated clothing item ready for the community closet: {name}.",
+        ProductCategories.Bags          => $"A donated bag ready to help a student carry daily essentials: {name}.",
         ProductCategories.Jewlery       => $"A donated accessory or jewelry item for the community closet: {name}.",
         ProductCategories.KitchenStuff  => $"A donated kitchen item that can support community needs: {name}.",
-        ProductCategories.Application   => $"A donated device or utility item that can support community needs: {name}.",
+        ProductCategories.Appliances    => $"A donated appliance or device that can support daily student needs: {name}.",
         ProductCategories.School        => $"A donated school item ready for students: {name}.",
         _                               => $"A donated item prepared for the community closet catalog: {name}."
     };
@@ -331,9 +338,10 @@ public class ProductImageSuggestionService
     private static string BuildGenericName(string category) => category switch
     {
         ProductCategories.Clothes      => "Clothing Item",
+        ProductCategories.Bags         => "Bag",
         ProductCategories.Jewlery      => "Accessory Item",
         ProductCategories.KitchenStuff => "Kitchen Item",
-        ProductCategories.Application  => "Utility Item",
+        ProductCategories.Appliances   => "Appliance",
         ProductCategories.School       => "School Item",
         _                              => "Donation Item"
     };

@@ -38,6 +38,10 @@ export const routes: Routes = [
       import('./auth/register/register').then(m => m.Register)
   },
   {
+    path: 'donate',
+    loadComponent: () => import('./donate/donate').then(m => m.Donate)
+  },
+  {
     path: 'order-confirmation/:id',
     canActivate: [authGuard],
     loadComponent: () =>

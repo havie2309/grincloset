@@ -1,10 +1,10 @@
 <div class="chat-wrap">
-  <button class="chat-fab" (click)="toggle()" [class.chat-fab--open]="open" aria-label="Open style assistant">
+  <button class="chat-fab" (click)="toggle()" [class.chat-fab--open]="open" aria-label="Open donation help">
     @if (open) {
       <span>Close</span>
     } @else {
       <span class="fab-icon">SC</span>
-      <span class="fab-label">Ask Stylist</span>
+      <span class="fab-label">Ask Guide</span>
     }
   </button>
 
@@ -13,8 +13,8 @@
       <div class="chat-header">
         <div class="chat-avatar">SC</div>
         <div>
-          <strong>Squirrel Closet AI</strong>
-          <span>Your personal style guide</span>
+          <strong>Squirrel Closet Help</strong>
+          <span>Real answers about donations, walk-ins, and pickups</span>
         </div>
       </div>
 
@@ -57,7 +57,7 @@
           class="chat-input"
           [(ngModel)]="input"
           (keydown)="onKeydown($event)"
-          placeholder="e.g. How do I donate clothes? What items are available?"
+          placeholder="e.g. Can I donate a blender? Can I walk in? What if I miss pickup?"
           rows="2">
         </textarea>
         <button class="chat-send" (click)="send()" [disabled]="!input.trim()">Send</button>

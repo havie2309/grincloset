@@ -13,8 +13,8 @@ import { Product, ProductImageSuggestion } from '../models/product';
   styleUrl: './admin-product-form.scss'
 })
 export class AdminProductForm implements OnInit, OnDestroy {
-  readonly categoryOptions = ['Clothes', 'Jewlery', 'Kitchen Stuff', 'Application', 'School', 'Other'];
-  readonly brandOptions = ['Campus Core', 'Study Standard', 'Hallway Co', 'After Class', 'School Supply Drive', 'Community Drop'];
+  readonly categoryOptions = ['Clothes', 'Bags', 'School', 'Kitchen Stuff', 'Appliances', 'Jewlery', 'Other'];
+  readonly brandOptions = ['Campus Core', 'Study Standard', 'Hallway Co', 'After Class', 'Step Up', 'Home Basics', 'Bright Start', 'School Supply Drive', 'Community Drop'];
 
   isEditMode = false;
   productId = 0;

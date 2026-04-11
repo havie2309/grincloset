@@ -1,25 +1,27 @@
 <div class="detail-page">
   @if (product) {
     <div class="detail-shell">
+
       <div class="detail-gallery">
         <div class="detail-image-card">
           <img
             [src]="product.imageUrl || 'https://placehold.co/900x900?text=Item'"
             [alt]="product.name" />
+          <span class="detail-category-badge">{{ product.category || 'Other' }}</span>
         </div>
 
         <div class="detail-mini-info">
           <div class="mini-info-card">
-            <span>Closet Type</span>
+            <span>Closet type</span>
             <strong>Donation closet item</strong>
           </div>
           <div class="mini-info-card">
-            <span>Request Flow</span>
+            <span>Request flow</span>
             <strong>Add to your list and submit for review</strong>
           </div>
           <div class="mini-info-card">
             <span>Use case</span>
-            <strong>Student and community donation support</strong>
+            <strong>Student &amp; community donation support</strong>
           </div>
         </div>
       </div>
@@ -32,11 +34,10 @@
           <span class="stock-badge" [class.low-stock]="product.stockQuantity <= 5">
             {{ product.stockQuantity > 5 ? 'Ready to request' : product.stockQuantity > 0 ? 'Limited availability' : 'Unavailable' }}
           </span>
+          <span class="stock-count">{{ product.stockQuantity }} in stock</span>
         </div>
 
-        <p class="detail-description">
-          {{ product.description }}
-        </p>
+        <p class="detail-description">{{ product.description }}</p>
 
         <div class="detail-highlights">
           <div class="highlight-card">
@@ -45,17 +46,22 @@
           </div>
           <div class="highlight-card">
             <span>Easy request flow</span>
-            <strong>Add to your list and send it for review without a checkout flow</strong>
+            <strong>Add to your list and send it for review — no checkout needed</strong>
           </div>
         </div>
 
         <div class="detail-actions">
-          <button class="primary-action" [class.primary-action--added]="added" (click)="addToBasket()" [disabled]="added">
+          <button
+            class="primary-action"
+            [class.primary-action--added]="added"
+            (click)="addToBasket()"
+            [disabled]="added">
             {{ added ? 'Added to Request List' : 'Add to Request List' }}
           </button>
           <a routerLink="/shop" class="secondary-action">Back to Catalog</a>
         </div>
       </div>
+
     </div>
   }
 </div>

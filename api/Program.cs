@@ -181,8 +181,15 @@ if (app.Environment.IsDevelopment())
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var productCache = scope.ServiceProvider.GetRequiredService<ProductCacheService>();
     db.Database.Migrate();
     await CatalogSync.SyncAsync(db);
+    await productCache.RemoveAsync("products:list");
+
+    foreach (var product in CatalogData.Products)
+    {
+        await productCache.RemoveAsync($"product:{product.Id}");
+    }
 }
 
 app.UseCors("CorsPolicy");
