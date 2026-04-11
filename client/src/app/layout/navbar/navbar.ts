@@ -6,7 +6,7 @@ import { AuthService } from '../../core/services/auth';
 
 interface NavShortcut {
   label: string;
-  section?: 'women' | 'men' | 'jewelry' | 'other';
+  category: string;
 }
 
 @Component({
@@ -18,11 +18,12 @@ interface NavShortcut {
 })
 export class Navbar {
   readonly navShortcuts: NavShortcut[] = [
-    { label: 'Home' },
-    { label: 'Women', section: 'women' },
-    { label: 'Men', section: 'men' },
-    { label: 'Jewelry', section: 'jewelry' },
-    { label: 'Other', section: 'other' }
+    { label: 'Clothes', category: 'Clothes' },
+    { label: 'Jewlery', category: 'Jewlery' },
+    { label: 'Kitchen Stuff', category: 'Kitchen Stuff' },
+    { label: 'Application', category: 'Application' },
+    { label: 'School', category: 'School' },
+    { label: 'Other', category: 'Other' }
   ];
 
   constructor(
@@ -37,7 +38,7 @@ export class Navbar {
       queryParams: {
         page: 1,
         search: search || null,
-        section: this.activeSection
+        category: this.activeCategory
       }
     });
   }
@@ -48,18 +49,17 @@ export class Navbar {
         page: 1,
         search: null,
         brand: null,
-        category: null,
-        sort: null,
-        section: shortcut.section || null
+        category: shortcut.category,
+        sort: null
       }
     });
   }
 
   isShortcutActive(shortcut: NavShortcut): boolean {
-    return shortcut.section ? shortcut.section === this.activeSection : !this.activeSection;
+    return shortcut.category === this.activeCategory;
   }
 
-  private get activeSection(): string | null {
-    return this.router.parseUrl(this.router.url).queryParams['section'] ?? null;
+  private get activeCategory(): string | null {
+    return this.router.parseUrl(this.router.url).queryParams['category'] ?? null;
   }
 }
