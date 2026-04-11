@@ -70,7 +70,10 @@ public class ProductsController : ControllerBase
             query = query.Where(p => p.Brand == brand);
 
         if (!string.IsNullOrWhiteSpace(category))
-            query = query.Where(p => p.Category == category);
+        {
+            var matchingCategories = ProductCategories.GetMatchingValues(category);
+            query = query.Where(p => matchingCategories.Contains(p.Category));
+        }
 
         if (minPrice.HasValue)
             query = query.Where(p => p.Price >= minPrice.Value);
@@ -122,12 +125,14 @@ public class ProductsController : ControllerBase
             .OrderBy(b => b)
             .ToListAsync();
 
-        var categories = await liveProducts
+        var categories = (await liveProducts
             .Select(p => p.Category)
             .Where(c => !string.IsNullOrWhiteSpace(c))
+            .ToListAsync())
+            .Select(ProductCategories.Normalize)
             .Distinct()
-            .OrderBy(c => c)
-            .ToListAsync();
+            .OrderBy(c => Array.IndexOf(ProductCategories.All, c))
+            .ToList();
 
         return Ok(new
         {
@@ -208,7 +213,7 @@ public class ProductsController : ControllerBase
             StockQuantity = dto.StockQuantity,
             ImageUrl = dto.ImageUrl,
             Brand = dto.Brand,
-            Category = dto.Category,
+            Category = ProductCategories.Normalize(dto.Category),
             WorkflowStatus = ProductWorkflowStatus.Live
         };
 
@@ -234,7 +239,7 @@ public class ProductsController : ControllerBase
         product.StockQuantity = dto.StockQuantity;
         product.ImageUrl = dto.ImageUrl;
         product.Brand = dto.Brand;
-        product.Category = dto.Category;
+        product.Category = ProductCategories.Normalize(dto.Category);
 
         await _context.SaveChangesAsync();
         await ClearProductCache(product.Id);
@@ -391,7 +396,7 @@ public class ProductsController : ControllerBase
             StockQuantity = stockQuantity ?? 1,
             ImageUrl = imageUrl,
             Brand = string.IsNullOrWhiteSpace(brand) ? suggestion.Brand : brand.Trim(),
-            Category = string.IsNullOrWhiteSpace(category) ? suggestion.Category : category.Trim(),
+            Category = ProductCategories.Normalize(string.IsNullOrWhiteSpace(category) ? suggestion.Category : category.Trim()),
             WorkflowStatus = workflowStatus,
             SubmittedByEmail = submittedByEmail
         };
@@ -458,7 +463,7 @@ public class ProductsController : ControllerBase
         product.StockQuantity,
         product.ImageUrl,
         product.Brand,
-        product.Category,
+        ProductCategories.Normalize(product.Category),
         product.WorkflowStatus,
         product.SubmittedByEmail
     );

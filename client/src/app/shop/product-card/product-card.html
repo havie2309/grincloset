@@ -1,27 +1,14 @@
-<article class="market-card">
+<article class="product-card">
   <a class="image-link" [routerLink]="['/shop', product.id]">
     <img
       [src]="product.imageUrl || 'https://placehold.co/600x600?text=Item'"
       [alt]="product.name" />
-    <button
-      class="quick-add"
-      [class.quick-add--done]="added"
-      (click)="addToBasket($event)">
-      {{ added ? 'Added to List' : 'Add to List' }}
-    </button>
-    <button
-      class="wishlist-btn"
-      [class.wishlist-btn--active]="wishlist.isWishlisted(product.id)"
-      (click)="toggleWishlist($event)"
-      [attr.aria-label]="wishlist.isWishlisted(product.id) ? 'Remove from saved list' : 'Save this item'">
-      {{ wishlist.isWishlisted(product.id) ? 'Saved' : 'Save' }}
-    </button>
   </a>
 
-  <div class="market-card-body">
-    <div class="meta-row">
-      <span class="meta-pill">Donation item</span>
-      <span class="stock-pill" [class.low-stock]="product.stockQuantity <= 5">
+  <div class="product-card-body">
+    <div class="top-row">
+      <span class="category-label">{{ product.category || 'Other' }}</span>
+      <span class="stock-label" [class.stock-label--low]="product.stockQuantity <= 5" [class.stock-label--empty]="product.stockQuantity === 0">
         {{ product.stockQuantity > 5 ? 'Ready to request' : product.stockQuantity > 0 ? 'Limited availability' : 'Unavailable' }}
       </span>
     </div>
@@ -32,8 +19,22 @@
 
     <p class="description">{{ product.description }}</p>
 
-    <div class="price-row">
-      <a [routerLink]="['/shop', product.id]" class="details-link">View Item</a>
+    <div class="action-row">
+      <button
+        class="primary-action"
+        [class.primary-action--done]="added"
+        (click)="addToBasket($event)">
+        {{ added ? 'Added to List' : 'Add to List' }}
+      </button>
+      <button
+        class="secondary-action"
+        [class.secondary-action--active]="wishlist.isWishlisted(product.id)"
+        (click)="toggleWishlist($event)"
+        [attr.aria-label]="wishlist.isWishlisted(product.id) ? 'Remove from saved list' : 'Save this item'">
+        {{ wishlist.isWishlisted(product.id) ? 'Saved' : 'Save' }}
+      </button>
     </div>
+
+    <a [routerLink]="['/shop', product.id]" class="details-link">View item</a>
   </div>
 </article>

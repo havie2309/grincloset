@@ -13,7 +13,7 @@ import { Product, ProductImageSuggestion } from '../models/product';
   styleUrl: './admin-product-form.scss'
 })
 export class AdminProductForm implements OnInit, OnDestroy {
-  readonly categoryOptions = ['Uniform Essentials', 'Everyday Layers', 'Outerwear', 'Accessories', 'Bags & Shoes'];
+  readonly categoryOptions = ['Clothes', 'Jewlery', 'Kitchen Stuff', 'Application', 'School', 'Other'];
   readonly brandOptions = ['Campus Core', 'Study Standard', 'Hallway Co', 'After Class', 'School Supply Drive', 'Community Drop'];
 
   isEditMode = false;
@@ -37,7 +37,7 @@ export class AdminProductForm implements OnInit, OnDestroy {
     this.form = this.fb.group({
       name: ['', Validators.required],
       brand: ['Community Drop', Validators.required],
-      category: ['Everyday Layers', Validators.required],
+      category: ['Clothes', Validators.required],
       description: ['', Validators.required],
       price: [0, [Validators.required, Validators.min(0)]],
       stockQuantity: [1, [Validators.required, Validators.min(0)]],
@@ -68,7 +68,7 @@ export class AdminProductForm implements OnInit, OnDestroy {
         this.form.patchValue({
           name: product.name,
           brand: product.brand ?? 'Community Drop',
-          category: product.category ?? 'Everyday Layers',
+          category: product.category ?? 'Clothes',
           description: product.description,
           price: product.price,
           stockQuantity: product.stockQuantity,
@@ -167,7 +167,7 @@ export class AdminProductForm implements OnInit, OnDestroy {
     const formData = new FormData();
     formData.append('name', product.name);
     formData.append('brand', product.brand ?? 'Community Drop');
-    formData.append('category', product.category ?? 'Everyday Layers');
+    formData.append('category', product.category ?? 'Clothes');
     formData.append('description', product.description);
     formData.append('price', String(product.price));
     formData.append('stockQuantity', String(product.stockQuantity));

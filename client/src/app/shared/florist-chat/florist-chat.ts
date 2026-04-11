@@ -21,7 +21,7 @@ export class FloristChat {
   messages: ChatMessage[] = [
     {
       role: 'assistant',
-      text: "Hi! I'm your donation guide. Tell me what type of clothing you need, the size, and who it is for, and I'll help you narrow it down."
+      text: "Hi! I'm your donation guide. Tell me what type of item you need, the size if it matters, and who it is for, and I'll help you narrow it down."
     }
   ];
 

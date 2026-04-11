@@ -1,281 +1,93 @@
-<div class="marketplace-page" [ngClass]="'marketplace-page--' + currentSection">
-  <div class="market-shell">
-    <section class="hero-board">
-      <aside class="deal-card">
-        <p class="deal-card__eyebrow">{{ sectionConfig.dealEyebrow }}</p>
+<div class="shop-page">
+  <div class="shop-header">
+    <div>
+      <p class="shop-kicker">Community Catalog</p>
+      <h1>Browse items</h1>
+      <p class="shop-copy">Search the catalog or filter by category to find what you need.</p>
+    </div>
 
-        @if (heroProduct; as hero) {
-          <a [routerLink]="['/shop', hero.id]" class="deal-card__image">
-            <img [src]="hero.imageUrl || 'https://placehold.co/640x640?text=Featured'" [alt]="hero.name" />
-          </a>
+    <div class="summary-card">
+      <strong>{{ resultsCountText }}</strong>
+      <span>Available right now</span>
+    </div>
+  </div>
 
-          <div class="deal-card__body">
-            <p class="deal-card__label">{{ sectionConfig.dealLabel }}</p>
-            <h2>{{ hero.name }}</h2>
-            <p>{{ shortDescription(hero) }}</p>
-
-            <div class="deal-card__price">
-              <strong>{{ sectionConfig.featureTag }}</strong>
-              <span>{{ availabilityLabel(hero) }}</span>
-            </div>
-
-            <a [routerLink]="['/shop', hero.id]" class="deal-card__cta">{{ sectionConfig.featureCta }}</a>
-          </div>
-        } @else {
-          <div class="deal-card__empty">
-            <strong>{{ sectionConfig.emptyStateTitle }}</strong>
-            <span>{{ sectionConfig.emptyStateText }}</span>
-          </div>
-        }
-
-        <div class="deal-stats">
-          <div class="deal-stat">
-            <span>Brands</span>
-            <strong>{{ filters.brands.length || 4 }}</strong>
-          </div>
-          <div class="deal-stat">
-            <span>Categories</span>
-            <strong>{{ filters.categories.length || 5 }}</strong>
-          </div>
-          <div class="deal-stat">
-            <span>In stock</span>
-            <strong>{{ totalCount }}</strong>
-          </div>
-        </div>
-      </aside>
-
-      <div class="hero-stage">
-        <div class="hero-card">
-          <div class="hero-copy">
-            <span class="hero-kicker">{{ sectionConfig.heroKicker }}</span>
-            <h1>{{ sectionConfig.heroTitle }}</h1>
-            <p>{{ sectionConfig.heroDescription }}</p>
-
-            <div class="hero-search">
-              <input
-                type="text"
-                [placeholder]="sectionConfig.searchPlaceholder"
-                [value]="queryParams.search"
-                (input)="onSearch($any($event.target).value)"
-                (keydown.enter)="runSearch()" />
-              <button type="button" (click)="runSearch()">{{ sectionConfig.searchButton }}</button>
-            </div>
-
-            <div class="hero-tags">
-              @for (brand of spotlightBrands; track brand) {
-                <button type="button" (click)="quickSearch(brand)">{{ brand }}</button>
-              }
-            </div>
-          </div>
-
-          <div class="hero-visual">
-            <div class="hero-visual__glow"></div>
-            @if (heroProduct; as hero) {
-              <img [src]="hero.imageUrl || 'https://placehold.co/900x700?text=Style'" [alt]="hero.name" />
-              <div class="hero-visual__badge">
-                <span>{{ sectionConfig.badgeLabel }}</span>
-                <strong>{{ availabilityLabel(hero) }}</strong>
-              </div>
-            } @else {
-              <div class="hero-visual__placeholder">
-                <strong>Squirrel Closet</strong>
-                <span>Curated edit loading...</span>
-              </div>
-            }
-          </div>
-        </div>
-
-        <div class="collection-strip">
-          @for (tile of collectionTiles; track tile.label) {
-            <button type="button" class="collection-tile" (click)="quickSearch(tile.search)">
-              <span class="collection-tile__badge">{{ tile.short }}</span>
-              <div class="collection-tile__copy">
-                <strong>{{ tile.label }}</strong>
-                <span>{{ tile.caption }}</span>
-              </div>
-            </button>
-          }
-        </div>
+  <div class="controls-card">
+    <label class="control control--search">
+      <span>Search</span>
+      <div class="search-bar">
+        <input
+          type="text"
+          placeholder="Search items"
+          [value]="queryParams.search"
+          (input)="onSearch($any($event.target).value)"
+          (keydown.enter)="runSearch()" />
+        <button type="button" (click)="runSearch()">Search</button>
       </div>
-    </section>
+    </label>
 
-    <section class="catalog-board">
-      <aside class="catalog-sidebar">
-        <div class="sidebar-panel">
-          <div class="sidebar-panel__head">
-            <h3>Category</h3>
-            <button type="button" class="clear-link" (click)="clearFilters()">Reset</button>
-          </div>
-
-          <div class="filter-group">
-            <label>Brand</label>
-            <select class="form-select" (change)="onBrandChange($any($event.target).value)">
-              <option value="">All Brands</option>
-              @for (brand of filters.brands; track brand) {
-                <option [value]="brand" [selected]="queryParams.brand === brand">{{ brand }}</option>
-              }
-            </select>
-          </div>
-
-          <div class="filter-group">
-            <label>Category</label>
-            <select class="form-select" (change)="onCategoryChange($any($event.target).value)">
-              <option value="">All Categories</option>
-              @for (category of filters.categories; track category) {
-                <option [value]="category" [selected]="queryParams.category === category">{{ category }}</option>
-              }
-            </select>
-          </div>
-
-        </div>
-
-        <div class="sidebar-panel">
-          <div class="sidebar-panel__head">
-            <h3>Browse</h3>
-            <span class="sidebar-count">{{ topCategories.length }}</span>
-          </div>
-
-          <div class="category-stack">
-            @for (category of topCategories; track category) {
-              <button type="button" class="category-stack__item" (click)="quickCategory(category)">
-                <span>{{ category }}</span>
-                <strong>+</strong>
-              </button>
-            }
-          </div>
-        </div>
-
-        @if (heroProduct; as hero) {
-          <div class="sidebar-panel sidebar-panel--feature">
-            <p class="feature-label">{{ sectionConfig.featureLabel }}</p>
-            <div class="feature-card">
-              <img [src]="hero.imageUrl || 'https://placehold.co/180x180?text=Top'" [alt]="hero.name" />
-              <div>
-                <strong>{{ hero.name }}</strong>
-                <span>{{ shortDescription(hero) }}</span>
-                <div class="feature-card__footer">
-                  <b>{{ availabilityLabel(hero) }}</b>
-                  <a [routerLink]="['/shop', hero.id]">View</a>
-                </div>
-              </div>
-            </div>
-          </div>
+    <label class="control">
+      <span>Category</span>
+      <select class="form-select" (change)="onCategoryChange($any($event.target).value)">
+        <option value="">All categories</option>
+        @for (cat of CATEGORIES; track cat) {
+          <option [value]="cat" [selected]="queryParams.category === cat">{{ cat }}</option>
         }
-      </aside>
+      </select>
+    </label>
 
-      <div class="catalog-main">
-        <div class="showcase-grid">
-          @for (column of showcaseColumns; track column.title) {
-            <section class="showcase-column">
-              <div class="showcase-head">
-                <div>
-                  <p>{{ column.eyebrow }}</p>
-                  <h3>{{ column.title }}</h3>
-                </div>
-                <button type="button" (click)="quickSearch(column.search)">View all</button>
-              </div>
+    <label class="control">
+      <span>Sort</span>
+      <select class="form-select" (change)="onSort($any($event.target).value)">
+        <option value="">Featured</option>
+        <option value="name" [selected]="queryParams.sort === 'name'">Name A-Z</option>
+      </select>
+    </label>
 
-              @if (column.items.length === 0) {
-                <div class="mini-product mini-product--empty">
-                  <strong>Loading products</strong>
-                  <span>We are styling this column for you.</span>
-                </div>
-              }
+    <button type="button" class="clear-button" (click)="clearFilters()">Clear</button>
+  </div>
 
-              @for (product of column.items; track product.id) {
-                <article class="mini-product">
-                  <a [routerLink]="['/shop', product.id]" class="mini-product__image">
-                    <img
-                      [src]="product.imageUrl || 'https://placehold.co/280x280?text=Product'"
-                      [alt]="product.name" />
-                  </a>
-
-                  <div class="mini-product__content">
-                    <p class="mini-product__meta">{{ column.meta }}</p>
-                    <h4>
-                      <a [routerLink]="['/shop', product.id]">{{ product.name }}</a>
-                    </h4>
-                    <span class="mini-product__desc">{{ shortDescription(product) }}</span>
-                    <div class="mini-product__footer">
-                      <strong>{{ availabilityLabel(product) }}</strong>
-                      <span>{{ sectionConfig.itemNote }}</span>
-                    </div>
-                  </div>
-                </article>
-              }
-            </section>
-          }
-        </div>
-
-        <div class="catalog-toolbar">
-          <div>
-            <p class="toolbar-label">{{ sectionConfig.toolbarLabel }}</p>
-            <h2>{{ sectionConfig.toolbarHeading }}</h2>
-            <span class="toolbar-total">{{ resultsCountText }}</span>
-          </div>
-
-          <div class="toolbar-sort">
-            <label for="sortSelect">Sort</label>
-            <select id="sortSelect" class="form-select" (change)="onSort($any($event.target).value)">
-              <option value="">Featured</option>
-              <option value="name" [selected]="queryParams.sort === 'name'">Name A-Z</option>
-            </select>
+  <div class="product-grid">
+    @if (loading) {
+      @for (s of skeletons; track $index) {
+        <div class="skeleton-card">
+          <div class="skeleton-img"></div>
+          <div class="skeleton-body">
+            <div class="skeleton-line skeleton-line--short"></div>
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line skeleton-line--med"></div>
           </div>
         </div>
+      }
+    }
 
-        <div class="active-row">
-          @if (activeFilterSummary.length > 0) {
-            @for (item of activeFilterSummary; track item) {
-              <span class="filter-chip">{{ item }}</span>
-            }
-          } @else {
-            <span class="filter-empty">No active filters yet. Use the side panel to narrow the edit.</span>
-          }
+    @if (!loading) {
+      @for (p of products; track p.id) {
+        <app-product-card [product]="p"></app-product-card>
+      }
+
+      @if (products.length === 0) {
+        <div class="empty-state">
+          <p>No items found.</p>
+          <button type="button" (click)="clearFilters()">Clear filters</button>
         </div>
+      }
+    }
+  </div>
 
-        <div class="product-grid">
-          @if (loading) {
-            @for (s of skeletons; track $index) {
-              <div class="skeleton-card">
-                <div class="skeleton-img"></div>
-                <div class="skeleton-body">
-                  <div class="skeleton-line skeleton-line--short"></div>
-                  <div class="skeleton-line"></div>
-                  <div class="skeleton-line skeleton-line--med"></div>
-                  <div class="skeleton-footer">
-                    <div class="skeleton-price"></div>
-                    <div class="skeleton-btn"></div>
-                  </div>
-                </div>
-              </div>
-            }
-          }
-
-          @if (!loading) {
-            @for (p of products; track p.id) {
-              <div class="product-grid-item">
-                <app-product-card [product]="p"></app-product-card>
-              </div>
-            }
-          }
-        </div>
-
-        <div class="pagination-bar">
-          <button
-            class="btn btn-outline-secondary"
-            [disabled]="queryParams.pageIndex === 1"
-            (click)="onPageChange(queryParams.pageIndex - 1)">
-            Previous
-          </button>
-          <span>Page {{ queryParams.pageIndex }}</span>
-          <button
-            class="btn btn-outline-secondary"
-            [disabled]="queryParams.pageIndex * queryParams.pageSize >= totalCount"
-            (click)="onPageChange(queryParams.pageIndex + 1)">
-            Next
-          </button>
-        </div>
-      </div>
-    </section>
+  <div class="pagination">
+    <button
+      class="page-btn"
+      [disabled]="queryParams.pageIndex === 1"
+      (click)="onPageChange(queryParams.pageIndex - 1)">
+      Previous
+    </button>
+    <span>Page {{ queryParams.pageIndex }}</span>
+    <button
+      class="page-btn"
+      [disabled]="queryParams.pageIndex * queryParams.pageSize >= totalCount"
+      (click)="onPageChange(queryParams.pageIndex + 1)">
+      Next
+    </button>
   </div>
 </div>

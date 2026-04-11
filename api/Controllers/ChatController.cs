@@ -45,7 +45,7 @@ public class ChatController : ControllerBase
 
         var catalog = JsonSerializer.Serialize(products);
 
-        var systemPrompt = $"""
+        var systemPrompt = $$$"""
             You are a helpful assistant for a campus donation and closet app.
 
             You help users with two main tasks:
@@ -77,7 +77,7 @@ public class ChatController : ControllerBase
             - If something depends on review or availability, say that clearly.
 
             CURRENTLY IN-STOCK ITEMS (use only for "getting items" questions):
-            {catalog}
+            {{{catalog}}}
 
             RESPONSE FORMAT
             Return a JSON object with:

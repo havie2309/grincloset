@@ -1,19 +1,13 @@
 using System.Net.Http.Headers;
 using System.Text.Json;
+using Skinet.Api.Data;
 using Skinet.Api.DTOs;
 
 namespace Skinet.Api.Services;
 
 public class ProductImageSuggestionService
 {
-    private static readonly string[] AllowedCategories =
-    [
-        "Uniform Essentials",
-        "Everyday Layers",
-        "Outerwear",
-        "Accessories",
-        "Bags & Shoes"
-    ];
+    private static readonly string[] AllowedCategories = ProductCategories.All;
 
     private static readonly string[] AllowedBrands =
     [
@@ -178,7 +172,7 @@ public class ProductImageSuggestionService
         {
           "name": "short item name, 2-5 words",
           "description": "one warm sentence for a donation catalog",
-          "category": "one of: Uniform Essentials, Everyday Layers, Outerwear, Accessories, Bags & Shoes",
+          "category": "one of: Clothes, Jewlery, Kitchen Stuff, Application, School, Other",
           "brand": "one of: Campus Core, Study Standard, Hallway Co, After Class, School Supply Drive, Community Drop",
           "section": "one of: Women, Men, Jewelry, Other",
           "confidence": 0.0,
@@ -186,16 +180,17 @@ public class ProductImageSuggestionService
         }
 
         Sorting rules:
-        - Bags, backpacks, totes, sneakers, boots, loafers, and similar items => Bags & Shoes and section Other
-        - Scarves, ties, beanies, socks, glasses, jewelry, and small accessory items => Accessories and section Jewelry
-        - Jackets, hoodies, coats, rainwear, puffer layers, and similar outer layers => Outerwear
-        - School basics like polos, button-ups, skirts, dresses, shorts, and uniform pants => Uniform Essentials
-        - Casual tops, cardigans, joggers, tees, and soft layers => Everyday Layers
+        - Shirts, pants, dresses, skirts, hoodies, jackets, coats, shoes, socks, and other wearable items => Clothes
+        - Scarves, ties, beanies, glasses, jewelry, watches, and small personal accessories => Jewlery and section Jewelry
+        - Pots, pans, bowls, cups, plates, utensils, blenders, toasters, and cookware => Kitchen Stuff
+        - Lamps, fans, printers, chargers, phones, tablets, laptops, and small appliances or electronics => Application
+        - Backpacks, notebooks, folders, binders, pencils, calculators, and classroom supplies => School
+        - Use Other for bags, totes, mixed utility items, or anything that does not fit the other categories
         - T-shirts, polos, button-up shirts, henleys, and similar tops shown on a male-presenting model should go to section Men, not Other
         - Dresses, skirts, blouses, and women-focused uniform pieces shown on a female-presenting model should go to section Women
         - Pick the closest option when the image is ambiguous and lower the confidence
         - Keep the description grounded in a school or community donation setting
-        - Use section Other only for bags, shoes, mixed utility items, or clothing that is truly unclear or unisex from the photo
+        - Use section Other only for non-clothing items, mixed utility items, or clothing that is truly unclear or unisex from the photo
         - If the item is a shirt or top and the model cues look masculine, prefer Men over Other
         - If the item is a shirt or top and the model cues look feminine, prefer Women over Other
         - Name the item concretely, such as "Black Crewneck Tee", "Men's Polo Shirt", "Canvas Backpack", or "Striped Scarf"
@@ -244,9 +239,7 @@ public class ProductImageSuggestionService
 
     private static ProductImageSuggestionDto NormalizeSuggestion(ProductImageSuggestionDto suggestion)
     {
-        var category = AllowedCategories.Contains(suggestion.Category)
-            ? suggestion.Category
-            : "Everyday Layers";
+        var category = ProductCategories.Normalize(suggestion.Category);
 
         var brand = AllowedBrands.Contains(suggestion.Brand)
             ? suggestion.Brand
@@ -284,17 +277,17 @@ public class ProductImageSuggestionService
         var lower = cleaned.ToLowerInvariant();
         var (category, section, brand, name) = lower switch
         {
-            var text when ContainsAny(text, "backpack", "bag", "tote", "shoe", "sneaker", "boot", "loafer", "heel", "slipper")
-                => ("Bags & Shoes", "Other", "School Supply Drive", TitleCaseOrDefault(cleaned, "Carry Item")),
-            var text when ContainsAny(text, "scarf", "beanie", "sock", "tie", "glasses", "sunglasses", "jewel", "bracelet", "ring", "necklace", "watch")
-                => ("Accessories", "Jewelry", "Campus Core", TitleCaseOrDefault(cleaned, "Accessory Item")),
-            var text when ContainsAny(text, "jacket", "coat", "hoodie", "vest", "rain")
-                => ("Outerwear", "Other", "After Class", TitleCaseOrDefault(cleaned, "Outerwear Piece")),
-            var text when ContainsAny(text, "dress", "skirt", "blouse", "cardigan")
-                => ("Uniform Essentials", "Women", "Hallway Co", TitleCaseOrDefault(cleaned, "Uniform Piece")),
-            var text when ContainsAny(text, "polo", "shirt", "tee", "short", "pants", "trouser", "jogger", "uniform")
-                => ("Uniform Essentials", "Men", "Study Standard", TitleCaseOrDefault(cleaned, "School Basic")),
-            _ => ("Everyday Layers", "Other", "Community Drop", TitleCaseOrDefault(cleaned, "Community Donation Item"))
+            var text when ContainsAny(text, "book", "textbook", "novel", "notebook", "magazine", "comic", "pen", "pencil", "ruler", "scissors", "glue", "stapler", "backpack", "folder", "binder", "calculator")
+                => (ProductCategories.School, "Other", "School Supply Drive", TitleCaseOrDefault(cleaned, "School Item")),
+            var text when ContainsAny(text, "pot", "pan", "plate", "cup", "mug", "bowl", "fork", "spoon", "knife", "kitchen", "blender", "toaster", "microwave", "dish")
+                => (ProductCategories.KitchenStuff, "Other", "Community Drop", TitleCaseOrDefault(cleaned, "Kitchen Item")),
+            var text when ContainsAny(text, "lamp", "fan", "printer", "monitor", "screen", "tablet", "laptop", "phone", "charger", "speaker", "headphone", "appliance")
+                => (ProductCategories.Application, "Other", "Community Drop", TitleCaseOrDefault(cleaned, "Utility Item")),
+            var text when ContainsAny(text, "scarf", "beanie", "tie", "glasses", "jewel", "bracelet", "ring", "necklace", "watch", "earring")
+                => (ProductCategories.Jewlery, "Other", "Campus Core", TitleCaseOrDefault(cleaned, "Accessory Item")),
+            var text when ContainsAny(text, "jacket", "coat", "hoodie", "vest", "shirt", "tee", "dress", "skirt", "pants", "shorts", "shoe", "sneaker", "boot", "sock", "cardigan", "sweater", "polo")
+                => (ProductCategories.Clothes, "Other", "After Class", TitleCaseOrDefault(cleaned, "Clothing Item")),
+            _ => (ProductCategories.Other, "Other", "Community Drop", TitleCaseOrDefault(cleaned, "Donation Item"))
         };
 
         return new ProductImageSuggestionDto(
@@ -327,35 +320,32 @@ public class ProductImageSuggestionService
 
     private static string BuildDescription(string name, string category) => category switch
     {
-        "Accessories" => $"A useful donated accessory item ready for sorting into the community closet: {name}.",
-        "Bags & Shoes" => $"A practical donated carry or footwear item that can support students quickly: {name}.",
-        "Outerwear" => $"A donated outer layer that can help with school days, weather changes, and community needs: {name}.",
-        "Uniform Essentials" => $"A school-ready donated basic that fits daily wear and closet support needs: {name}.",
-        _ => $"A flexible donated clothing item prepared for the community closet catalog: {name}."
+        ProductCategories.Clothes       => $"A donated clothing item ready for the community closet: {name}.",
+        ProductCategories.Jewlery       => $"A donated accessory or jewelry item for the community closet: {name}.",
+        ProductCategories.KitchenStuff  => $"A donated kitchen item that can support community needs: {name}.",
+        ProductCategories.Application   => $"A donated device or utility item that can support community needs: {name}.",
+        ProductCategories.School        => $"A donated school item ready for students: {name}.",
+        _                               => $"A donated item prepared for the community closet catalog: {name}."
     };
 
     private static string BuildGenericName(string category) => category switch
     {
-        "Accessories" => "Accessory Item",
-        "Bags & Shoes" => "Carry Item",
-        "Outerwear" => "Outerwear Piece",
-        "Uniform Essentials" => "School Basic",
-        _ => "Donation Item"
+        ProductCategories.Clothes      => "Clothing Item",
+        ProductCategories.Jewlery      => "Accessory Item",
+        ProductCategories.KitchenStuff => "Kitchen Item",
+        ProductCategories.Application  => "Utility Item",
+        ProductCategories.School       => "School Item",
+        _                              => "Donation Item"
     };
 
-    private static string InferSectionFromCategory(string category) => category switch
-    {
-        "Accessories" => "Jewelry",
-        "Bags & Shoes" => "Other",
-        _ => "Other"
-    };
+    private static string InferSectionFromCategory(string category) => "Other";
 
     private static string RefineSection(string currentSection, string category, string name, string description, string reasoning)
     {
-        if (category == "Accessories")
+        if (category == ProductCategories.Jewlery)
             return "Jewelry";
 
-        if (category == "Bags & Shoes")
+        if (category != ProductCategories.Clothes)
             return "Other";
 
         var combined = $"{name} {description} {reasoning}".ToLowerInvariant();
