@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ProductService } from '../core/services/product';
@@ -16,6 +16,9 @@ export class AdminProductForm implements OnInit, OnDestroy {
   readonly categoryOptions = ['Clothes', 'Bags', 'School', 'Kitchen Stuff', 'Appliances', 'Jewlery', 'Other'];
   readonly brandOptions = ['Campus Core', 'Study Standard', 'Hallway Co', 'After Class', 'Step Up', 'Home Basics', 'Bright Start', 'School Supply Drive', 'Community Drop'];
 
+  @ViewChild('cameraVideo') private cameraVideoRef?: ElementRef<HTMLVideoElement>;
+  @ViewChild('cameraFallbackInput') private cameraFallbackInput?: ElementRef<HTMLInputElement>;
+
   isEditMode = false;
   productId = 0;
   loading = false;
@@ -25,6 +28,10 @@ export class AdminProductForm implements OnInit, OnDestroy {
   imagePreviewUrl = '';
   selectedImageFile: File | null = null;
   suggestion: ProductImageSuggestion | null = null;
+
+  cameraModalOpen = false;
+  cameraHint = '';
+  private cameraStream: MediaStream | null = null;
 
   form;
 
@@ -57,6 +64,87 @@ export class AdminProductForm implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.clearPreviewUrl();
+    this.stopCameraStream();
+  }
+
+  async openTakePhoto(): Promise<void> {
+    this.cameraHint = '';
+    if (!navigator.mediaDevices?.getUserMedia) {
+      this.openCameraFallbackPicker();
+      return;
+    }
+    try {
+      this.cameraStream = await this.requestCameraStream();
+      this.cameraModalOpen = true;
+      setTimeout(() => this.attachStreamToVideo(), 0);
+    } catch {
+      this.cameraStream = null;
+      this.openCameraFallbackPicker();
+    }
+  }
+
+  private async requestCameraStream(): Promise<MediaStream> {
+    try {
+      return await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } },
+        audio: false
+      });
+    } catch {
+      return await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    }
+  }
+
+  closeCameraModal(): void {
+    const video = this.cameraVideoRef?.nativeElement;
+    if (video) {
+      video.srcObject = null;
+    }
+    this.stopCameraStream();
+    this.cameraModalOpen = false;
+    this.cameraHint = '';
+  }
+
+  onCameraBackdrop(event: MouseEvent): void {
+    if (event.target === event.currentTarget) {
+      this.closeCameraModal();
+    }
+  }
+
+  confirmCameraCapture(): void {
+    const video = this.cameraVideoRef?.nativeElement;
+    if (!video || video.readyState < 2) {
+      this.cameraHint = 'Wait for the preview to appear, then try again.';
+      return;
+    }
+    const w = video.videoWidth;
+    const h = video.videoHeight;
+    if (!w || !h) {
+      this.cameraHint = 'Camera is still starting. Try again in a moment.';
+      return;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return;
+    }
+    ctx.drawImage(video, 0, 0, w, h);
+    canvas.toBlob(
+      blob => {
+        if (!blob) {
+          this.cameraHint = 'Could not capture this frame. Try again.';
+          return;
+        }
+        const file = new File([blob], `donation-capture-${Date.now()}.jpg`, {
+          type: 'image/jpeg'
+        });
+        this.closeCameraModal();
+        this.processSelectedFile(file);
+      },
+      'image/jpeg',
+      0.92
+    );
   }
 
   loadProduct(): void {
@@ -178,6 +266,35 @@ export class AdminProductForm implements OnInit, OnDestroy {
   private setPreviewUrl(file: File): void {
     this.clearPreviewUrl();
     this.imagePreviewUrl = URL.createObjectURL(file);
+  }
+
+  private attachStreamToVideo(): void {
+    const video = this.cameraVideoRef?.nativeElement;
+    if (!video || !this.cameraStream) {
+      return;
+    }
+    video.srcObject = this.cameraStream;
+    void video.play().catch(() => {
+      this.cameraHint = 'Allow camera access in your browser if the preview stays blank.';
+    });
+  }
+
+  private openCameraFallbackPicker(): void {
+    setTimeout(() => {
+      const input = this.cameraFallbackInput?.nativeElement;
+      if (!input) {
+        return;
+      }
+      input.value = '';
+      input.click();
+    }, 0);
+  }
+
+  private stopCameraStream(): void {
+    if (this.cameraStream) {
+      this.cameraStream.getTracks().forEach(t => t.stop());
+      this.cameraStream = null;
+    }
   }
 
   private processSelectedFile(file: File): void {

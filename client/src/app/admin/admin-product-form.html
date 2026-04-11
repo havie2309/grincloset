@@ -37,14 +37,19 @@
             </div>
 
             <div class="capture-actions">
-              <label class="secondary-action file-action">
-                <input
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  (change)="onImageSelected($event)">
+              <input
+                #cameraFallbackInput
+                type="file"
+                accept="image/*"
+                capture="environment"
+                class="camera-fallback-input"
+                tabindex="-1"
+                aria-hidden="true"
+                (change)="onImageSelected($event)" />
+
+              <button type="button" class="secondary-action" (click)="openTakePhoto()">
                 Take Photo
-              </label>
+              </button>
 
               <label class="secondary-action file-action">
                 <input
@@ -139,6 +144,23 @@
           {{ isEditMode ? 'Update Item' : 'Create Item' }}
         </button>
       </form>
+
+      @if (cameraModalOpen) {
+        <div class="camera-modal" role="dialog" aria-modal="true" aria-label="Camera" (click)="onCameraBackdrop($event)">
+          <div class="camera-modal__panel" (click)="$event.stopPropagation()">
+            <video #cameraVideo class="camera-modal__video" playsinline muted autoplay></video>
+            @if (cameraHint) {
+              <p class="camera-modal__hint">{{ cameraHint }}</p>
+            }
+            <div class="camera-modal__actions">
+              <button type="button" class="secondary-action" (click)="closeCameraModal()">Cancel</button>
+              <button type="button" class="primary-action camera-modal__capture" (click)="confirmCameraCapture()">
+                Use photo
+              </button>
+            </div>
+          </div>
+        </div>
+      }
     </section>
 
     <aside class="admin-form-side">
