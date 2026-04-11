@@ -1,23 +1,11 @@
-const backendOrigin = (process.env.BACKEND_API_ORIGIN ?? '').trim().replace(/\/+$/, '');
+import { deploymentEnv, routes, type VercelConfig } from '@vercel/config/v1';
 
-if (!backendOrigin) {
-  throw new Error(
-    'Missing BACKEND_API_ORIGIN. Set it in Vercel to your backend host, for example https://your-api.onrender.com'
-  );
-}
-
-export const config = {
+export const config: VercelConfig = {
   framework: 'angular',
   buildCommand: 'npm run build',
   outputDirectory: 'dist/client/browser',
   rewrites: [
-    {
-      source: '/api/:path*',
-      destination: `${backendOrigin}/api/:path*`
-    },
-    {
-      source: '/uploads/:path*',
-      destination: `${backendOrigin}/uploads/:path*`
-    }
+    routes.rewrite('/api/:path*', `${deploymentEnv('BACKEND_API_ORIGIN')}/api/:path*`),
+    routes.rewrite('/uploads/:path*', `${deploymentEnv('BACKEND_API_ORIGIN')}/uploads/:path*`)
   ]
 };
