@@ -510,10 +510,11 @@ public class ProductsController : ControllerBase
 
     private string BuildPublicUploadUrl(string relativePath)
     {
+        var normalizedPath = NormalizePublicImageUrl(relativePath) ?? relativePath;
         var configured = _configuration["PublicAssets:BaseUrl"]?.Trim().TrimEnd('/');
         if (!string.IsNullOrEmpty(configured))
-            return $"{configured}/{relativePath}";
-        return $"{Request.Scheme}://{Request.Host}/{relativePath}";
+            return $"{configured}{normalizedPath}";
+        return normalizedPath;
     }
 
     private static bool IsValidStatus(string status) => status is
@@ -571,10 +572,27 @@ public class ProductsController : ControllerBase
         product.Description,
         product.Price,
         product.StockQuantity,
-        product.ImageUrl,
+        NormalizePublicImageUrl(product.ImageUrl),
         product.Brand,
         ProductCategories.Normalize(product.Category),
         product.WorkflowStatus,
         product.SubmittedByEmail
     );
+
+    private static string? NormalizePublicImageUrl(string? imageUrl)
+    {
+        if (string.IsNullOrWhiteSpace(imageUrl))
+            return imageUrl;
+
+        var normalized = imageUrl.Trim().Replace('\\', '/');
+        var uploadsIndex = normalized.IndexOf("/uploads/", StringComparison.OrdinalIgnoreCase);
+
+        if (uploadsIndex >= 0)
+            return normalized[uploadsIndex..];
+
+        if (normalized.StartsWith("uploads/", StringComparison.OrdinalIgnoreCase))
+            return $"/{normalized}";
+
+        return normalized;
+    }
 }

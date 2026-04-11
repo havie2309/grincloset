@@ -13,7 +13,7 @@
             <article class="basket-item">
               <div class="basket-item-image">
                 <img
-                  [src]="item.imageUrl || 'https://placehold.co/120x120?text=Item'"
+                  [src]="item.imageUrl | catalogImage:'https://placehold.co/120x120?text=Item'"
                   [alt]="item.productName" />
               </div>
 

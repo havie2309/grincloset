@@ -126,7 +126,10 @@
             @if (form.value.imageUrl && !imagePreviewUrl) {
               <div class="current-image-shell">
                 <span class="form-label">Current catalog image</span>
-                <img [src]="form.value.imageUrl" alt="Current listing" class="current-listing-thumb" />
+                <img
+                  [src]="form.value.imageUrl | catalogImage:'https://placehold.co/240x240?text=Item'"
+                  alt="Current listing"
+                  class="current-listing-thumb" />
               </div>
             }
             @if (imagePreviewUrl) {

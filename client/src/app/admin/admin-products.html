@@ -27,7 +27,7 @@
             <article class="product-row">
               <div class="product-row-left">
                 <img
-                  [src]="product.imageUrl || 'https://placehold.co/120x120?text=Item'"
+                  [src]="product.imageUrl | catalogImage:'https://placehold.co/120x120?text=Item'"
                   [alt]="product.name"
                   class="product-thumb" />
 

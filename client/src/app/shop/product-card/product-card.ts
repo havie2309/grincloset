@@ -4,11 +4,12 @@ import { RouterModule } from '@angular/router';
 import { Product } from '../../models/product';
 import { BasketService } from '../../core/services/basket';
 import { WishlistService } from '../../core/services/wishlist';
+import { CatalogImagePipe } from '../../shared/catalog-image.pipe';
 
 @Component({
   selector: 'app-product-card',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, CatalogImagePipe],
   templateUrl: './product-card.html',
   styleUrl: './product-card.scss'
 })

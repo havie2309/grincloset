@@ -5,7 +5,7 @@
       <div class="detail-gallery">
         <div class="detail-image-card">
           <img
-            [src]="product.imageUrl || 'https://placehold.co/900x900?text=Item'"
+            [src]="product.imageUrl | catalogImage:'https://placehold.co/900x900?text=Item'"
             [alt]="product.name" />
           <span class="detail-category-badge">{{ product.category || 'Other' }}</span>
         </div>

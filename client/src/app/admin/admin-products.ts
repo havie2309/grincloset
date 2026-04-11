@@ -3,11 +3,12 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { ProductService } from '../core/services/product';
 import { Product, ProductQueryParams } from '../models/product';
+import { CatalogImagePipe } from '../shared/catalog-image.pipe';
 
 @Component({
   selector: 'app-admin-products',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, CatalogImagePipe],
   templateUrl: './admin-products.html',
   styleUrl: './admin-products.scss'
 })

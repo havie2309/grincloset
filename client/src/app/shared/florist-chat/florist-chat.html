@@ -36,7 +36,7 @@
               </div>
               @for (s of msg.response.suggestions; track s.productId) {
                 <div class="suggestion-card">
-                  <img [src]="s.product.imageUrl || 'https://placehold.co/64x64'" [alt]="s.product.name" />
+                  <img [src]="s.product.imageUrl | catalogImage:'https://placehold.co/64x64'" [alt]="s.product.name" />
                   <div class="suggestion-info">
                     <strong>{{ s.product.name }}</strong>
                     <span class="suggestion-reason">{{ s.reason }}</span>

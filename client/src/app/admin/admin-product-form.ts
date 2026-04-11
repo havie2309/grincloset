@@ -5,11 +5,12 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ProductService } from '../core/services/product';
 import { Product, ProductImageSuggestion } from '../models/product';
+import { CatalogImagePipe } from '../shared/catalog-image.pipe';
 
 @Component({
   selector: 'app-admin-product-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, CatalogImagePipe],
   templateUrl: './admin-product-form.html',
   styleUrl: './admin-product-form.scss'
 })

@@ -1,7 +1,7 @@
 <article class="product-card">
   <a class="image-link" [routerLink]="['/shop', product.id]">
     <img
-      [src]="product.imageUrl || 'https://placehold.co/600x600?text=Item'"
+      [src]="product.imageUrl | catalogImage:'https://placehold.co/600x600?text=Item'"
       [alt]="product.name" />
   </a>
 

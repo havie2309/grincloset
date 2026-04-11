@@ -5,11 +5,12 @@ import { RouterModule } from '@angular/router';
 import { ChatService, ChatMessage } from '../../core/services/chat';
 import { BasketService } from '../../core/services/basket';
 import { Product } from '../../models/product';
+import { CatalogImagePipe } from '../catalog-image.pipe';
 
 @Component({
   selector: 'app-florist-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, CatalogImagePipe],
   templateUrl: './florist-chat.html',
   styleUrl: './florist-chat.scss'
 })

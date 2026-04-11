@@ -4,11 +4,12 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Product } from '../../models/product';
 import { ProductService } from '../../core/services/product';
 import { BasketService } from '../../core/services/basket';
+import { CatalogImagePipe } from '../../shared/catalog-image.pipe';
 
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, CatalogImagePipe],
   templateUrl: './product-detail.html',
   styleUrl: './product-detail.scss'
 })
