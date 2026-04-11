@@ -35,7 +35,7 @@ public static class CatalogData
         new() { Id = 6,  Name = "Maroon Crewneck Sweatshirt", Brand = "After Class",        Category = "Clothes",
             Description = "A warm crewneck sweatshirt in maroon for casual school days and community drives.",
             Price = 0m, StockQuantity = 1,
-            ImageUrl = "https://images.unsplash.com/photo-1572495641004-28421ae1b5e8?auto=format&fit=crop&w=800&q=80" },
+            ImageUrl = "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80" },
 
         new() { Id = 7,  Name = "Denim Jacket",               Brand = "Hallway Co",         Category = "Clothes",
             Description = "A sturdy denim jacket that adds an easy extra layer to any school outfit.",
@@ -172,6 +172,6 @@ public static class CatalogData
         new() { Id = 32, Name = "Mini Handheld Fan",          Brand = "Bright Start",       Category = "Appliances",
             Description = "A small USB-powered fan great for warm classrooms and study rooms.",
             Price = 0m, StockQuantity = 1,
-            ImageUrl = "https://images.unsplash.com/photo-1625244695032-bcb6b4e74cf8?auto=format&fit=crop&w=800&q=80" },
+            ImageUrl = "https://images.unsplash.com/photo-1585771724684-38269d6639fd?auto=format&fit=crop&w=800&q=80" },
     };
 }

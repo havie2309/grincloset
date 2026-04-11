@@ -86,6 +86,50 @@
   background: linear-gradient(180deg, #fffaf8 0%, #fff 100%);
 }
 
+.capture-card--optional {
+  border-style: solid;
+  background: #fffef9;
+}
+
+.current-image-shell {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.current-listing-thumb {
+  max-width: 220px;
+  max-height: 220px;
+  border-radius: 18px;
+  border: 2px solid #f1c2c2;
+  object-fit: cover;
+}
+
+.preview-shell--compact {
+  grid-template-columns: 1fr;
+  max-width: 280px;
+}
+
+.image-auto-note {
+  p {
+    margin: 0;
+    padding: 1rem 1.1rem;
+    border-radius: 18px;
+    background: #f0faf4;
+    border: 2px solid #c8e6c9;
+    color: #2e4a32;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    font-weight: 600;
+  }
+}
+
+.form-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  color: #9b6b6b;
+  font-weight: 600;
+}
+
 .capture-kicker {
   display: inline-flex;
   margin-bottom: 0.75rem;

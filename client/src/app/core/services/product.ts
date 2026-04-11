@@ -59,6 +59,11 @@ export class ProductService {
     return this.http.put<Product>(`${this.baseUrl}/${id}`, product);
   }
 
+  /** Admin: update fields and upload a new image file (stored on server; URL saved on product). */
+  updateProductWithUpload(id: number, formData: FormData): Observable<Product> {
+    return this.http.put<Product>(`${this.baseUrl}/${id}/with-upload`, formData);
+  }
+
   deleteProduct(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }

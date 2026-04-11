@@ -28,25 +28,28 @@
       }
 
       <form [formGroup]="form" (ngSubmit)="submit()" class="editor-card">
+        <input
+          #cameraFallbackInput
+          type="file"
+          accept="image/*"
+          capture="environment"
+          class="camera-fallback-input"
+          tabindex="-1"
+          aria-hidden="true"
+          (change)="onImageSelected($event)" />
+
         @if (!isEditMode) {
           <div class="capture-card">
             <div class="capture-copy">
               <span class="capture-kicker">Admin Phone Upload</span>
               <h2>Take a photo and auto-sort the item.</h2>
-              <p>Use your phone camera or gallery. The app will suggest a name, category, and details before you save.</p>
+              <p>
+                Use your phone camera or gallery. The photo is saved on the server when you create the item, and everyone
+                (admins and students) will see it in the catalog — no image link required.
+              </p>
             </div>
 
             <div class="capture-actions">
-              <input
-                #cameraFallbackInput
-                type="file"
-                accept="image/*"
-                capture="environment"
-                class="camera-fallback-input"
-                tabindex="-1"
-                aria-hidden="true"
-                (change)="onImageSelected($event)" />
-
               <button type="button" class="secondary-action" (click)="openTakePhoto()">
                 Take Photo
               </button>
@@ -100,6 +103,40 @@
           </div>
         }
 
+        @if (isEditMode) {
+          <div class="capture-card capture-card--optional">
+            <div class="capture-copy">
+              <span class="capture-kicker">Listing photo</span>
+              <h2>Replace catalog image (optional)</h2>
+              <p>
+                Upload or take a new photo to replace the image stored for this item. If you skip this, the current image
+                stays unless you change the image link in the form.
+              </p>
+            </div>
+            <div class="capture-actions">
+              <button type="button" class="secondary-action" (click)="openTakePhoto()">Take Photo</button>
+              <label class="secondary-action file-action">
+                <input type="file" accept="image/*" (change)="onImageSelected($event)" />
+                Upload Photo
+              </label>
+              @if (selectedImageFile) {
+                <button type="button" class="ghost-action" (click)="clearSelectedImage()">Cancel new photo</button>
+              }
+            </div>
+            @if (form.value.imageUrl && !imagePreviewUrl) {
+              <div class="current-image-shell">
+                <span class="form-label">Current catalog image</span>
+                <img [src]="form.value.imageUrl" alt="Current listing" class="current-listing-thumb" />
+              </div>
+            }
+            @if (imagePreviewUrl) {
+              <div class="preview-shell preview-shell--compact">
+                <img [src]="imagePreviewUrl" alt="New photo preview" class="preview-image" />
+              </div>
+            }
+          </div>
+        }
+
         <div class="form-grid">
           <div class="form-group form-group--wide">
             <label class="form-label">Name</label>
@@ -134,10 +171,32 @@
             <input type="number" class="form-control" formControlName="stockQuantity">
           </div>
 
-          <div class="form-group form-group--wide">
-            <label class="form-label">Image URL</label>
-            <input type="text" class="form-control" formControlName="imageUrl">
-          </div>
+          @if (!isEditMode && selectedImageFile) {
+            <div class="form-group form-group--wide image-auto-note">
+              <p>
+                <strong>Photo attached.</strong> It will be stored on the server and the public link will be saved
+                automatically — you do not need to fill in an image URL.
+              </p>
+            </div>
+          }
+          @if (!isEditMode && !selectedImageFile) {
+            <div class="form-group form-group--wide">
+              <label class="form-label">Image link (optional)</label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="imageUrl"
+                placeholder="Only if you are not uploading a photo above" />
+              <p class="form-hint">Paste a direct image URL, or use Take Photo / Upload Photo instead.</p>
+            </div>
+          }
+          @if (isEditMode) {
+            <div class="form-group form-group--wide">
+              <label class="form-label">Image URL</label>
+              <input type="text" class="form-control" formControlName="imageUrl" />
+              <p class="form-hint">Edit the link, or upload a new photo above to replace the stored file.</p>
+            </div>
+          }
         </div>
 
         <button type="submit" class="primary-action" [disabled]="loading || classifyLoading">

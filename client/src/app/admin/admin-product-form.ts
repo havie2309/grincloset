@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -177,6 +178,16 @@ export class AdminProductForm implements OnInit, OnDestroy {
       return;
     }
 
+    const imageUrlTrimmed = (this.form.value.imageUrl || '').trim();
+    if (
+      !this.isEditMode &&
+      !this.selectedImageFile &&
+      !imageUrlTrimmed
+    ) {
+      this.error = 'Add a photo (Take Photo / Upload Photo) or paste an image link below.';
+      return;
+    }
+
     const product: Product = {
       id: this.productId,
       name: this.form.value.name!,
@@ -185,26 +196,32 @@ export class AdminProductForm implements OnInit, OnDestroy {
       description: this.form.value.description!,
       price: Number(this.form.value.price),
       stockQuantity: Number(this.form.value.stockQuantity),
-      imageUrl: this.form.value.imageUrl || null
+      imageUrl: imageUrlTrimmed || null
     };
 
     this.loading = true;
     this.error = '';
 
-    const request = !this.isEditMode && this.selectedImageFile
-      ? this.productService.uploadAdminProduct(this.buildUploadFormData(product, this.selectedImageFile))
-      : this.isEditMode
-        ? this.productService.updateProduct(this.productId, product)
+    const request = this.isEditMode
+      ? this.selectedImageFile
+        ? this.productService.updateProductWithUpload(
+            this.productId,
+            this.buildUploadFormData(product, this.selectedImageFile)
+          )
+        : this.productService.updateProduct(this.productId, product)
+      : this.selectedImageFile
+        ? this.productService.uploadAdminProduct(this.buildUploadFormData(product, this.selectedImageFile))
         : this.productService.createProduct(product);
 
     request.subscribe({
       next: () => {
         this.router.navigate(['/admin/products']);
       },
-      error: () => {
-        this.error = this.isEditMode
+      error: (err: HttpErrorResponse) => {
+        const fallback = this.isEditMode
           ? 'Failed to update product'
           : 'Failed to create product';
+        this.error = this.extractErrorMessage(err, fallback);
         this.loading = false;
       }
     });
@@ -302,7 +319,9 @@ export class AdminProductForm implements OnInit, OnDestroy {
     this.suggestion = null;
     this.classifyError = '';
     this.setPreviewUrl(file);
-    this.classifySelectedImage();
+    if (!this.isEditMode) {
+      this.classifySelectedImage();
+    }
   }
 
   private clearPreviewUrl(): void {
@@ -310,5 +329,25 @@ export class AdminProductForm implements OnInit, OnDestroy {
       URL.revokeObjectURL(this.imagePreviewUrl);
       this.imagePreviewUrl = '';
     }
+  }
+
+  private extractErrorMessage(err: HttpErrorResponse, fallback: string): string {
+    const errorBody = err.error;
+
+    if (typeof errorBody === 'string' && errorBody.trim()) {
+      return errorBody.trim();
+    }
+
+    if (errorBody && typeof errorBody === 'object') {
+      if (typeof errorBody.details === 'string' && errorBody.details.trim()) {
+        return errorBody.details.trim();
+      }
+
+      if (typeof errorBody.message === 'string' && errorBody.message.trim()) {
+        return errorBody.message.trim();
+      }
+    }
+
+    return fallback;
   }
 }

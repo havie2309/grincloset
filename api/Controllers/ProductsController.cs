@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Skinet.Api.Data;
 using Skinet.Api.DTOs;
 using Skinet.Api.Extensions;
@@ -18,17 +19,20 @@ public class ProductsController : ControllerBase
     private readonly ProductCacheService _cacheService;
     private readonly ProductImageSuggestionService _imageSuggestionService;
     private readonly IWebHostEnvironment _environment;
+    private readonly IConfiguration _configuration;
 
     public ProductsController(
         AppDbContext context,
         ProductCacheService cacheService,
         ProductImageSuggestionService imageSuggestionService,
-        IWebHostEnvironment environment)
+        IWebHostEnvironment environment,
+        IConfiguration configuration)
     {
         _context = context;
         _cacheService = cacheService;
         _imageSuggestionService = imageSuggestionService;
         _environment = environment;
+        _configuration = configuration;
     }
 
     [HttpGet]
@@ -42,7 +46,17 @@ public class ProductsController : ControllerBase
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10)
     {
+        var useShuffledCatalog =
+            string.IsNullOrWhiteSpace(category) &&
+            string.IsNullOrWhiteSpace(search) &&
+            string.IsNullOrWhiteSpace(brand) &&
+            !minPrice.HasValue &&
+            !maxPrice.HasValue &&
+            string.IsNullOrWhiteSpace(sort);
+
+        // Homepage "All items" uses a daily shuffle; do not serve a stale cached first page.
         var shouldUseListCache =
+            !useShuffledCatalog &&
             string.IsNullOrWhiteSpace(search) &&
             string.IsNullOrWhiteSpace(brand) &&
             string.IsNullOrWhiteSpace(category) &&
@@ -83,19 +97,34 @@ public class ProductsController : ControllerBase
 
         var totalCount = await query.CountAsync();
 
-        query = sort?.Trim() switch
+        List<ProductDto> products;
+        if (useShuffledCatalog)
         {
-            "priceAsc" => query.OrderBy(p => p.Price),
-            "priceDesc" => query.OrderByDescending(p => p.Price),
-            "name" => query.OrderBy(p => p.Name),
-            _ => query.OrderBy(p => p.Id)
-        };
+            var all = await query.ToListAsync();
+            var seed = HashCode.Combine(DateTime.UtcNow.Year, DateTime.UtcNow.Month, DateTime.UtcNow.Day);
+            Shuffle(all, new Random(seed));
+            products = all
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(ToProductDto)
+                .ToList();
+        }
+        else
+        {
+            query = sort?.Trim() switch
+            {
+                "priceAsc" => query.OrderBy(p => p.Price),
+                "priceDesc" => query.OrderByDescending(p => p.Price),
+                "name" => query.OrderBy(p => p.Name),
+                _ => query.OrderBy(p => p.Id)
+            };
 
-        var products = await query
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .Select(p => ToProductDto(p))
-            .ToListAsync();
+            products = await query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(p => ToProductDto(p))
+                .ToListAsync();
+        }
 
         var response = new
         {
@@ -205,6 +234,8 @@ public class ProductsController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<ProductDto>> CreateProduct(ProductDto dto)
     {
+        await EnsureProductIdSequenceAsync();
+
         var product = new Product
         {
             Name = dto.Name,
@@ -327,6 +358,56 @@ public class ProductsController : ControllerBase
         return CreatedAtAction(nameof(GetProduct), new { id = product.Id }, ToProductDto(product));
     }
 
+    /// <summary>Update fields and optionally replace the stored image file (saved under wwwroot/uploads).</summary>
+    [Authorize(Roles = "Admin")]
+    [HttpPut("{id}/with-upload")]
+    public async Task<ActionResult<ProductDto>> UpdateProductWithUpload(
+        int id,
+        [FromForm] string? name,
+        [FromForm] string? description,
+        [FromForm] decimal? price,
+        [FromForm] int? stockQuantity,
+        [FromForm] string? brand,
+        [FromForm] string? category,
+        [FromForm] string? imageUrl,
+        IFormFile? image,
+        CancellationToken cancellationToken)
+    {
+        var product = await _context.Products.FindAsync(id);
+        if (product == null)
+            return this.ApiError(StatusCodes.Status404NotFound, $"Product {id} was not found.");
+
+        if (image is { Length: > 0 })
+        {
+            using var memoryStream = new MemoryStream();
+            await image.CopyToAsync(memoryStream, cancellationToken);
+            var bytes = memoryStream.ToArray();
+            product.ImageUrl = await SaveProductImage(image, bytes, cancellationToken);
+        }
+        else if (!string.IsNullOrWhiteSpace(imageUrl))
+        {
+            product.ImageUrl = imageUrl.Trim();
+        }
+
+        if (!string.IsNullOrWhiteSpace(name))
+            product.Name = name.Trim();
+        if (!string.IsNullOrWhiteSpace(description))
+            product.Description = description.Trim();
+        if (price.HasValue)
+            product.Price = price.Value;
+        if (stockQuantity.HasValue)
+            product.StockQuantity = stockQuantity.Value;
+        if (!string.IsNullOrWhiteSpace(brand))
+            product.Brand = brand.Trim();
+        if (!string.IsNullOrWhiteSpace(category))
+            product.Category = ProductCategories.Normalize(category.Trim());
+
+        await _context.SaveChangesAsync(cancellationToken);
+        await ClearProductCache(product.Id);
+
+        return Ok(ToProductDto(product));
+    }
+
     [Authorize(Roles = "Admin")]
     [HttpPatch("admin/{id}/status")]
     public async Task<ActionResult<ProductDto>> UpdateWorkflowStatus(int id, [FromBody] ProductWorkflowUpdateDto dto)
@@ -401,6 +482,7 @@ public class ProductsController : ControllerBase
             SubmittedByEmail = submittedByEmail
         };
 
+        await EnsureProductIdSequenceAsync(cancellationToken);
         _context.Products.Add(product);
         await _context.SaveChangesAsync(cancellationToken);
         return product;
@@ -423,7 +505,15 @@ public class ProductsController : ControllerBase
         var filePath = Path.Combine(uploadsRoot, fileName);
 
         await System.IO.File.WriteAllBytesAsync(filePath, imageBytes, cancellationToken);
-        return $"{Request.Scheme}://{Request.Host}/uploads/products/{fileName}";
+        return BuildPublicUploadUrl($"uploads/products/{fileName}");
+    }
+
+    private string BuildPublicUploadUrl(string relativePath)
+    {
+        var configured = _configuration["PublicAssets:BaseUrl"]?.Trim().TrimEnd('/');
+        if (!string.IsNullOrEmpty(configured))
+            return $"{configured}/{relativePath}";
+        return $"{Request.Scheme}://{Request.Host}/{relativePath}";
     }
 
     private static bool IsValidStatus(string status) => status is
@@ -453,6 +543,26 @@ public class ProductsController : ControllerBase
     {
         await _cacheService.RemoveAsync("products:list");
         await _cacheService.RemoveAsync($"product:{productId}");
+    }
+
+    private Task EnsureProductIdSequenceAsync(CancellationToken cancellationToken = default) =>
+        _context.Database.ExecuteSqlRawAsync(
+            """
+            SELECT setval(
+                pg_get_serial_sequence('"Products"', 'Id'),
+                COALESCE((SELECT MAX("Id") FROM "Products"), 0) + 1,
+                false
+            );
+            """,
+            cancellationToken);
+
+    private static void Shuffle<T>(IList<T> list, Random rng)
+    {
+        for (var i = list.Count - 1; i > 0; i--)
+        {
+            var j = rng.Next(i + 1);
+            (list[i], list[j]) = (list[j], list[i]);
+        }
     }
 
     private static ProductDto ToProductDto(Product product) => new(
