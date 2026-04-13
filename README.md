@@ -96,23 +96,6 @@ docker compose up -d
 
 This starts PostgreSQL and Redis for local development.
 
-### 3. Configure backend settings
-
-`api/appsettings.Development.json` already includes local PostgreSQL and Redis defaults. Update or verify these values for your environment:
-
-- `ConnectionStrings:DefaultConnection`
-- `ConnectionStrings:Redis`
-- `JwtSettings`
-- `Cors:AllowedOrigins`
-- `PublicAssets:BaseUrl`
-- `OpenAI:ApiKey`
-- `OpenAI:ChatModel`
-- `OpenAI:VisionModel`
-- `EmailSettings`
-- `StripeSettings:PublishableKey`
-- `StripeSettings:SecretKey`
-- `StripeSettings:WebhookSecret`
-
 ### 4. Run the API
 
 ```bash
@@ -140,116 +123,6 @@ npm start
 
 The Angular app runs at `http://localhost:4200`.
 
-## OpenAI and Stripe Setup
-
-The main donation-closet flow works without OpenAI or Stripe, but those integrations enable extra features.
-
-### OpenAI
-
-Set `OpenAI:ApiKey` to enable:
-
-- AI chat replies from `/api/chat`
-- Image-based item suggestions for admin uploads
-
-In the admin create-item flow, the image helper:
-
-- accepts a photo from camera capture or file upload
-- analyzes the image and suggests a section, category, confidence score, and reasoning
-- auto-fills the item name, brand, category, and description fields
-- lets the admin review and edit everything before saving the listing
-
-If no API key is configured, chat returns a configuration message and image classification falls back to filename heuristics.
-
-### Stripe
-
-Stripe is optional in the current app and is only needed if you use the payment intent endpoints.
-
-Required backend values:
-
-- `StripeSettings__PublishableKey`
-- `StripeSettings__SecretKey`
-- `StripeSettings__WebhookSecret`
-
-For local development these can live in `appsettings.Development.json` or user secrets.
-
-For production on Render, set them as environment variables in the Render dashboard.
-
-## Deployment Notes
-
-### Render
-
-The API is deployed from the `api/` project. After pushing changes to GitHub, Render can redeploy from the latest commit.
-
-Important production environment variables include:
-
-- `ASPNETCORE_ENVIRONMENT=Production`
-- `ConnectionStrings__DefaultConnection`
-- `ConnectionStrings__Redis`
-- `JwtSettings__SecretKey`
-- `JwtSettings__Issuer`
-- `JwtSettings__Audience`
-- `OpenAI__ApiKey`
-- `OpenAI__ChatModel`
-- `OpenAI__VisionModel`
-- `EmailSettings__From`
-- `EmailSettings__SmtpServer`
-- `EmailSettings__Port`
-- `EmailSettings__Username`
-- `EmailSettings__Password`
-- `StripeSettings__PublishableKey`
-- `StripeSettings__SecretKey`
-- `StripeSettings__WebhookSecret`
-- `PublicAssets__BaseUrl`
-
-### Vercel
-
-The frontend can be deployed from the Angular app in `client/`. The included `client/vercel.ts` config rewrites `/api/*` and `/uploads/*` to your backend.
-
-Set `BACKEND_API_ORIGIN` in Vercel so the frontend knows where to proxy API and uploaded-image requests.
-
-## API Overview
-
-### Public endpoints
-
-- `POST /api/account/register`
-- `POST /api/account/login`
-- `GET /api/products`
-- `GET /api/products/{id}`
-- `GET /api/products/filters`
-- `GET /api/basket?id={basketId}`
-- `POST /api/basket`
-- `DELETE /api/basket?id={basketId}`
-- `GET /api/donations/time-slots`
-- `POST /api/donations/drop-off`
-- `POST /api/chat`
-- `GET /api/payments/publishable-key`
-
-### Authenticated endpoints
-
-- `POST /api/account/refresh-token`
-- `POST /api/orders`
-- `GET /api/orders`
-- `GET /api/orders/{id}`
-- `POST /api/payments/create-payment-intent`
-- Profile and user-specific request history endpoints that require a signed-in user flow
-
-### Admin endpoints
-
-- `GET /api/products/admin/submissions`
-- `POST /api/products/classify-image`
-- `POST /api/products/admin-upload`
-- `PATCH /api/products/admin/{id}/status`
-- Product edit, delete, and order-status management endpoints
-
-## Build Commands
-
-### Backend
-
-```bash
-dotnet build api/Skinet.Api.csproj
-dotnet test Skinet.Api.Tests/Skinet.Api.Tests.csproj
-```
-
 ### Frontend
 
 ```bash
@@ -257,9 +130,3 @@ cd client
 npm run build
 ```
 
-## Notes
-
-- The seeded catalog is synced from `api/Data/CatalogData.cs` when the API starts.
-- Uploaded product images are stored in `api/wwwroot/uploads/products`.
-- `main-hall-renovation/` is an older prototype and is not required for the main app.
-- Some files still use older names such as `Skinet`, `SnoopyCart`, or `Snoopy Petal`, but the active project in this repo is Grin Closet.
