@@ -26,8 +26,14 @@
 
       <div class="donate-form-card">
         @if (loadingSlots) {
-          <p class="donate-muted">Loading available times…</p>
+          <p class="donate-muted">Loading available times...</p>
         } @else {
+          @if (loadError) {
+            <div class="donate-notice" role="status">
+              {{ loadError }}
+            </div>
+          }
+
           <label class="form-label" for="donate-name">Your name</label>
           <input
             id="donate-name"
@@ -70,14 +76,14 @@
             maxlength="2000"
             placeholder="e.g. I have two bags of winter coats, or I may be a few minutes late."></textarea>
 
-          @if (error) {
+          @if (submitError) {
             <div class="donate-error">
-              {{ error }}
+              {{ submitError }}
             </div>
           }
 
           <button type="button" class="donate-submit" [disabled]="submitting" (click)="submit()">
-            {{ submitting ? 'Saving…' : 'Confirm drop-off time' }}
+            {{ submitting ? 'Saving...' : 'Confirm drop-off time' }}
           </button>
         }
       </div>
@@ -85,7 +91,7 @@
 
     <aside class="donate-aside">
       <div class="aside-card">
-        <span class="aside-kicker">Renfrow</span>
+        <span class="aside-kicker">Main Hall</span>
         <h2>Drop-off location</h2>
         <p>
           Bring your donations during the window you selected. If your plans change, you can submit a new time or contact
